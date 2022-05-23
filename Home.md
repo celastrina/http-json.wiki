@@ -114,6 +114,13 @@ Example:
     "useVault": true
 }
 ```
+Properties
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| store | String | The configuration store name of the App Configuration.|
+| label | String | The label name of the configuration item. The default value is 'development'.
+| useValue | boolean | Tell the PropertyManager in Celastrina to follow references to Key Vault in App Configuration.
+
 
 
 
