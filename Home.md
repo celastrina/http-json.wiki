@@ -107,11 +107,13 @@ It is recommended to use all three options in your application, going from local
 }
 ```
 Example:
+```
 {
     "store": "demo-celastrinajs-com", 
     "label": "development", 
     "useVault": true
 }
+```
 
 
 
