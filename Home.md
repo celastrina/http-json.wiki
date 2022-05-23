@@ -95,7 +95,27 @@ The core configuration specifies how the @celastrina/core behaves, a necessary d
 
 ### Application Properties and Cache
 
-Celastrina get get application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache properties for a predetermined amount of time. 
+Celastrina get get application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache properties for a predetermined amount of time.
+
+It is recommended to use all three options in your application, going from local App Service Configuration -> Azure App Configuration -> Key Vault for secrets. To do this you must create a User Managed Identity and configure your Azure Function to use this identity. From there you must grant read RBAC permissions to your desired Azure App Configuration and Azure Key Vault. Once configured an authorized, you must instruct your Azure Function to use Azure App Configuration. To do this, add an Application Setting in your desired deployment slot named "celastrinajs.core.property.appconfig.config" with the following JSON:
+
+```
+{
+    "store": "<store name>", 
+    "label": "<label name>", 
+    "useVault": <true or false>
+}
+```
+Example:
+{
+    "store": "demo-celastrinajs-com", 
+    "label": "development", 
+    "useVault": true
+}
+
+
+
+
 
 ### Configuring Resources & Authorizations
 
