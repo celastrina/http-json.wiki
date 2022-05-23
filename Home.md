@@ -72,7 +72,11 @@ The root of the configuration is straight forward:
 ```
 
 Because Celastrina supports the concepts of add-ons, custom JSON content types are used for each configuration section, or element, 
-of the configurations array. Example:
+of the configurations array. The contents types are as follows: 
+* application/vnd.celastrinajs.config+json;Core
+* application/vnd.celastrinajs.config+json;HTTP
+
+Example:
 
 ```
 {
@@ -87,16 +91,11 @@ of the configurations array. Example:
 }
 ```
 
-The contents types are as follows: 
-* application/vnd.celastrinajs.config+json;Core
-* application/vnd.celastrinajs.config+json;HTTP
-
-Each supply configuration information to bootstrap celastrina and its addons.
- 
+The core configuration specifies how the @celastrina/core behaves, a necessary dependency for the HTTP add-ons. The rest of this section will discuss configuring 2celastrina/core and its supporting feature.
 
 ### Application Properties and Cache
 
-...
+Celastrina get get application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache properties for a predetermined amount of time. 
 
 ### Configuring Resources & Authorizations
 
