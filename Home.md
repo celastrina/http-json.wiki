@@ -106,7 +106,9 @@ It is recommended to use all three options in your application, going from local
     "useVault": <true or false>
 }
 ```
+
 Example:
+
 ```
 {
     "store": "demo-celastrinajs-com", 
@@ -114,17 +116,27 @@ Example:
     "useVault": true
 }
 ```
-Properties
 | Name | Type | Description |
 | :--- | :---: | :--- |
 | store | String | The configuration store name of the App Configuration.|
-| label | String | The label name of the configuration item. The default value is 'development'.
-| useValue | boolean | Tell the PropertyManager in Celastrina to follow references to Key Vault in App Configuration.
+| label | String | The label name of the configuration item. The default value is 'development'.|
+| useValue | boolean | Tell the PropertyManager in Celastrina to follow references to Key Vault in App Configuration.|
 
+From here you can add an App Configuration named "celastrina_config" containing the JSON config as described in this section. You may alternatively skip the App Configuration directive and simple load the config by adding an Application Property named "celastrina_config" to your local Azure Function with the same JSON payload.
 
+Once Azure App Configuration is configured as an Application Setting, you can now specify the Celastrina bootstrap configuration in Azure App Configuration. Defining which property to load is an done in a constructor argument in the Configuration object:
 
+```
+const _config = new Configuration(“MyFirstFunction”, "<your config property name>");
+```
 
+Example:
 
+```
+const _config = new Configuration(“MyFirstFunction”, "celastrina_config");
+```
+
+On bootstrap, Celastrina will securely connect to Azure App Configuration using the managed identity you configured, request configuration "celastrina_config", and begin bootstrapping from the JSON specified. Celastrina has a special life-cycle when bootstrapping from a JSON configuration that allows property replacement before the configuration is bootstrapped. This can be useful for allowing secure configuration items in Azure Key Vault without containing the whole JSON configuration.
 
 ### Configuring Resources & Authorizations
 
