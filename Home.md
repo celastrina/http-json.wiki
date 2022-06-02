@@ -113,13 +113,16 @@ A typical unsecured HTTPS JSON based function might include the core, http, and 
 
 with each add-ons configuration in their respective Configuration object. Because the core is essential to any Celastrina implementation, and the HTTP add-on is the most commonly used, this Wiki will cover both the Core and HTTP configurations. You may also get a better understanding of the core in the  repository wiki at [@celatrina/core](https://www.npmjs.com/package/@celastrina/core).
 
-## Core
+## Core Configuration
+
+***
 
 ### Application Properties and Cache
 
-Celastrina get get application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache properties for a predetermined amount of time.
+Celastrina gets application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache properties for a predetermined amount of time.
 
 It is recommended to use all three options in your application, going from local App Service Configuration -> Azure App Configuration -> Key Vault for secrets. To do this you must create a User Managed Identity and configure your Azure Function to use this identity. From there you must grant read RBAC permissions to your desired Azure App Configuration and Azure Key Vault. Once configured an authorized, you must instruct your Azure Function to use Azure App Configuration. To do this, add an Application Setting in your desired deployment slot named "celastrinajs.core.property.appconfig.config" with the following JSON:
+
 
 ```
 {
@@ -138,6 +141,7 @@ Example:
     "useVault": true
 }
 ```
+
 | Name | Type | Description |
 | :--- | :---: | :--- |
 | store | String | The configuration store name of the App Configuration.|
@@ -173,6 +177,8 @@ On bootstrap, Celastrina will securely connect to Azure App Configuration using 
 ...
 
 ## HTTP Configuration
+
+***
 
 ...
 
