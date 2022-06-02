@@ -334,7 +334,8 @@ The above code instructs the Celastrina Resource Manager to allow the User Manag
             {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/PrincipalMapping#",
                          "contentType": "application/vnd.celastrinajs.attribute+json;PrincipalMapping"},
               "principal": "3d548bb0-bec7-48bc-a1c7-394aab27b8f8",
-              "resource": "https://graph.windows.net/"}]
+              "resource": "https://graph.windows.net/"}
+           ]
         }
       }
   ]
@@ -355,7 +356,8 @@ Additionally, you may use a property reference to store the mapping in App Confi
             {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
                          "contentType": "application/vnd.celastrinajs.attribute+json;Property+PrincipalMapping"},
              "key": "config_principal_mapping",
-             "type": "object"}]
+             "type": "object"}
+           ]
         }
       }
   ]
@@ -420,6 +422,34 @@ The reason why User Managed Identity Resource mapping are assigned to the same d
 
 #### App Registration Identities
 
+In addition to System and User Managed Identities, Celastrina also supports App Registrations through OpenID connect. First, you must create an Azure App Registration for your application. Similar to User Managed Identities, you can configure App Registration Resource Authorizations either programatically, or through configuration. Programatically:
+
+```
+```
+
+Or through the configuration:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "resources": {
+        "authorizations": [
+           {
+              "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/AppRegistrationResource#",
+                          "contentType": "application/vnd.celastrinajs.attribute+json;AppRegistrationResource"},
+              "id": "4e8998ea-960e-4b41-9cd5-a958f0b1a0f6",
+              "authority": "https://login.microsoftonline.com,
+              "tenant": "aca6efbd-fb89-4b1f-843c-9824be98c85b",
+              "secret": "*****~lkwV*****vK24XVB*****scPE4*****"
+           }
+        ] 
+      }
+  ]
+}
+```
 
 
 #### Compatibility with other libraries that require access to resource authorizations
@@ -434,7 +464,7 @@ Example:
 const { CosmosClient } = require("@azure/cosmos");
 
 const client = new CosmosClient({endpoint: "endpoint_url", 
-    aadCredentials: await context.authorizations.getTokenCredential() }); // Default to use local System Managed Identity
+    aadCredentials: await context.authorizations.getTokenCredential() }); // Default to System Managed Identity
 
 ```
 
