@@ -268,7 +268,7 @@ context.properties.getObject("property_key", null);
 | getProperty | {string} key | Promise<null&#124;string> | Returns a string value of the property. |
 | | {null&#124;string} defaultValue=null | | |
 | getRegExp | {string} key | Promise<null&#124;RegExp> | Returns a JavaScript RegExp object with the config string as the espression. |
-| | {null&#124;string|RegExp} defaultValue=null | | |
+| | {null&#124;string&#124;RegExp} defaultValue=null | | |
 | getBoolean | {string} key | Promise<null&#124;boolean> | Returns a boolean based on the value of the string. If "true", returns true, otherwise false. Uses the rules from the default boolean constructor Boolean(""). |
 | | {null&#124;boolean} defaultValue=false | | |
 | getNumber | {string} key | Promise<null&#124;number> | Returns a number based on the value of the string. Uses the rules from the default number constructor Number(""). |
