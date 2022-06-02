@@ -117,10 +117,32 @@ with each add-ons configuration in their respective Configuration object. Becaus
 
 ### Application Properties and Cache
 
-Celastrina gets application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache property values for a predetermined amount of time, allowing for increased performance at application runtime.
+Celastrina gets application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache property values for a predetermined amount of time, allowing for increased performance at application runtime. These are all controlled by the PropertyManager.
 
-It is recommended to use all four property feature in your application, going from local App Service Configuration -> Azure App Configuration -> Key Vault for secrets-> Property Cache. To do this you must create a User Managed Identity and configure your Azure Function to use this identity. From there you must grant read RBAC permissions to your desired Azure App Configuration and Azure Key Vault. Once configured an authorized, you must instruct your Azure Function to use Azure App Configuration. To do this, add an Application Setting in your desired deployment slot named "celastrinajs.core.property.appconfig.config" with the following JSON:
+The PropertyManager will attempt to resolve property is the following manner, depending on its underlying type:
 
+**AppSettingsPropertyManager**
+1. Check cache, if valid hit return from cache.
+2. If invalid hit, check local App Settings.
+3. If Vault Reference and vault enabled, follow reference and get from vault.
+4. Cache using default or cache override rules.
+
+**AppConfigPropertyManager**
+1. Check cache, if valid hit return from cache.
+2. If invalid hit, check App Configuration.
+3. If vault reference
+3. If Vault Reference and vault enabled, follow reference and get from vault.
+4. Cache using default or cache override rules.
+5. If not found, GOTO step 2 of **AppSettingsPropertyManager**.
+
+Celastrina will use the AppSettingsPropertyManager by default. To use the **AppConfigPropertyManager** either explicitly set the PropertyManager in code to the **AppConfigPropertyManager**:
+
+```
+const _config = new Configuration(“MyFirstFunction”);
+_config.setPropertyManager(new AppConfigPropertyManager("store_name"));
+```
+
+Or create an app Setting in your Function App named "celastrinajs.core.property.appconfig.config" with the following JSON configuration:
 
 ```
 {
@@ -146,6 +168,16 @@ Example:
 | label | String | The label name of the configuration item. The default value is 'development'.|
 | useVault | boolean | Tell the PropertyManager in Celastrina to follow references to Key Vault in App Configuration.|
 
+
+
+
+
+***
+
+***
+
+***
+
 From here you can add an App Configuration named "celastrina_config" containing the JSON config as described in this section. You may alternatively skip the App Configuration directive and simple load the config by adding an Application Property named "celastrina_config" to your local Azure Function with the same JSON payload.
 
 Once Azure App Configuration is configured as an Application Setting, you can now specify the Celastrina bootstrap configuration in Azure App Configuration. Defining which property to load is an done in a constructor argument in the Configuration object:
@@ -160,7 +192,18 @@ Example:
 const _config = new Configuration(“MyFirstFunction”, "celastrina_config");
 ```
 
-On bootstrap, Celastrina will securely connect to Azure App Configuration using the managed identity you configured, request configuration "celastrina_config", and begin bootstrapping from the JSON specified. Celastrina has a special life-cycle when bootstrapping from a JSON configuration that allows property replacement before the configuration is bootstrapped. This can be useful for allowing secure configuration items in Azure Key Vault without containing the whole JSON configuration.
+On bootstrap, Celastrina will securely connect to Azure App Configuration using the managed identity you configured, request configuration "celastrina_config", and begin bootstrapping from the JSON specified. Celastrina has a special life-cycle when bootstrapping from a JSON configuration that allows property replacement before the configuration is bootstrapped. This can be useful for allowing secure configuration items in Azure Key Vault or referencing other configurations.
+
+
+
+***
+
+***
+
+***
+
+
+
 
 ### Configuring Resources Authorizations
 
@@ -173,16 +216,14 @@ Celastrina's ResourceManager provides a compatibility interface to allow other M
 Example:
 
 ```
-`<span style="color:green">// Using CosmosDB and a TokenCredential inside a Celastrina function.</span>`
+// Using CosmosDB and a TokenCredential inside a Celastrina function.
 
 const { CosmosClient } = require("@azure/cosmos");
 
 const client = new CosmosClient({endpoint: "endpoint_url", 
-                                 aadCredentials: context.authorizations.getTokenCredential() }); // Default to use local System Managed Identity
+    aadCredentials: context.authorizations.getTokenCredential() }); // Default to use local System Managed Identity
 
 ```
-
-### Configuring Authentication
 
 ...
 
@@ -203,3 +244,5 @@ const client = new CosmosClient({endpoint: "endpoint_url",
 ...
 
 
+
+***
