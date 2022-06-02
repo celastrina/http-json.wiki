@@ -265,11 +265,18 @@ context.properties.getObject("property_key", null);
 #### PropertyManager
 | Function Name | Arguments | Return Type | Description |
 | :--- | :---: | :---: | :--- |
-| getProperty | {string} key | {string} | Returns a string value of the property. |
-| | {string} key | | |
-
-
-
+| getProperty | {string} key | Promise<null|string> | Returns a string value of the property. |
+| | {null|string} defaultValue=null | | |
+| getRegExp | {string} key | Promise<null|RegExp> | Returns a JavaScript RegExp object with the config string as the espression. |
+| | {null|string|RegExp} defaultValue=null | | |
+| getBoolean | {string} key | Promise<null|boolean> | Returns a boolean based on the value of the string. If "true", returns true, otherwise false. Uses the rules from the default boolean constructor Boolean(""). |
+| | {null|boolean} defaultValue=false | | |
+| getNumber | {string} key | Promise<null|number> | Returns a number based on the value of the string. Uses the rules from the default number constructor Number(""). |
+| | {null|number} defaultValue=Number.NaN| | |
+| getDate | {string} key | Promise<null|Date> | Returns a JavaScript Date based on the value of the string. Uses the rules from the default date constructor Date(""). |
+| | {null|Date} defaultValue=new Date()| | |
+| getObject | {string} key | Promise<Object> | Returns an Object based on the value of the string. Uses the rules from JSON.parse(""). |
+| | {Object} defaultValue=null| | |
 
 ***
 
