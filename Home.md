@@ -121,21 +121,23 @@ Celastrina gets application properties from many sources, including local App Se
 
 The PropertyManager will attempt to resolve property is the following manner, depending on its underlying type:
 
-**AppSettingsPropertyManager**
+#### AppSettingsPropertyManager
+
 1. Check cache, if valid hit return from cache.
 2. If invalid hit, check local App Settings.
 3. If Vault Reference and vault enabled, follow reference and get from vault.
 4. Cache using default or cache override rules.
 
-**AppConfigPropertyManager**
+#### AppConfigPropertyManager
+
 1. Check cache, if valid hit return from cache.
 2. If invalid hit, check App Configuration.
 3. If vault reference
 3. If Vault Reference and vault enabled, follow reference and get from vault.
 4. Cache using default or cache override rules.
-5. If not found, GOTO step 2 of **AppSettingsPropertyManager**.
+5. If not found, GOTO step 2 of [AppSettingsPropertyManager](/#AppSettingsPropertyManager).
 
-Celastrina will use the AppSettingsPropertyManager by default. To use the **AppConfigPropertyManager** either explicitly set the PropertyManager in code to the **AppConfigPropertyManager**:
+Celastrina will use the AppSettingsPropertyManager by default. To use the AppConfigPropertyManager either explicitly set the PropertyManager in code to the AppConfigPropertyManager:
 
 ```
 const _config = new Configuration(“MyFirstFunction”);
