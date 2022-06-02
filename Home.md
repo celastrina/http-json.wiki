@@ -265,8 +265,8 @@ context.properties.getObject("property_key", null);
 #### PropertyManager
 | Function Name | Arguments | Return Type | Description |
 | :--- | :---: | :---: | :--- |
-| getProperty | {string} key
-{null|string} [defaultValue = null] | string  | Returns a string value of the property. |
+| getProperty | {string} key | {string} | Returns a string value of the property. |
+| | {string} key | | |
 
 
 
