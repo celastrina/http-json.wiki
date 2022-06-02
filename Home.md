@@ -264,17 +264,17 @@ context.properties.getObject("property_key", null);
 
 #### PropertyManager
 | Function Name | Arguments | Return Type | Description |
-| :--- | :---: | :---: | :--- |
-| getProperty | {string} key | Promise<null&#124;string> | Returns a string value of the property. |
-| | {null&#124;string} defaultValue=null | | |
-| getRegExp | {string} key | Promise<null&#124;RegExp> | Returns a JavaScript RegExp object with the config string as the espression. |
-| | {null&#124;string&#124;RegExp} defaultValue=null | | |
-| getBoolean | {string} key | Promise<null&#124;boolean> | Returns a boolean based on the value of the string. If "true", returns true, otherwise false. Uses the rules from the default boolean constructor Boolean(""). |
-| | {null&#124;boolean} defaultValue=false | | |
-| getNumber | {string} key | Promise<null&#124;number> | Returns a number based on the value of the string. Uses the rules from the default number constructor Number(""). |
-| | {null&#124;number} defaultValue=Number.NaN| | |
-| getDate | {string} key | Promise<null&#124;Date> | Returns a JavaScript Date based on the value of the string. Uses the rules from the default date constructor Date(""). |
-| | {null|Date} defaultValue=new Date()| | |
+| :--- | :--- | :---: | :--- |
+| getProperty | {string} key | Promise<null &#124; string> | Returns a string value of the property. |
+| | {null &#124; string} defaultValue=null | | |
+| getRegExp | {string} key | Promise<null &#124; RegExp> | Returns a JavaScript RegExp object with the config string as the espression. |
+| | {null &#124; string &#124; RegExp} defaultValue=null | | |
+| getBoolean | {string} key | Promise<null &#124; boolean> | Returns a boolean based on the value of the string. If "true", returns true, otherwise false. Uses the rules from the default boolean constructor Boolean(""). |
+| | {null &#124; boolean} defaultValue=false | | |
+| getNumber | {string} key | Promise<null &#124; number> | Returns a number based on the value of the string. Uses the rules from the default number constructor Number(""). |
+| | {null &#124; number} defaultValue=Number.NaN| | |
+| getDate | {string} key | Promise<null &#124; Date> | Returns a JavaScript Date based on the value of the string. Uses the rules from the default date constructor Date(""). |
+| | {null &#124; Date} defaultValue=new Date()| | |
 | getObject | {string} key | Promise<Object> | Returns an Object based on the value of the string. Uses the rules from JSON.parse(""). |
 | | {Object} defaultValue=null| | |
 
