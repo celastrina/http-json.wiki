@@ -425,9 +425,42 @@ The reason why User Managed Identity Resource mapping are assigned to the same d
 In addition to System and User Managed Identities, Celastrina also supports App Registrations through OpenID connect. First, you must create an Azure App Registration for your application. Similar to User Managed Identities, you can configure App Registration Resource Authorizations either programatically, or through configuration. Programatically:
 
 ```
+const _config = new Configuration(“MyFirstFunction”);
+_config.resources.addResourceSync(new AppRegistrationResource("4e8998ea-960e-4b41-9cd5-a958f0b1a0f6", 
+                                                              "https://login.microsoftonline.com",
+                                                              "aca6efbd-fb89-4b1f-843c-9824be98c85b",
+                                                              "*****~lkwV*****vK24XVB*****scPE4*****"))
+                 .addResourceSync(new AppRegistrationResource("82e8763e-0f8a-4e62-b822-128116ec816e", 
+                                                              "https://login.microsoftonline.com",
+                                                              "6a8bf880-3959-40e8-8a23-a43fc77e28fe",
+                                                              "*****~hgyd*****rG24ghj*****rtGH2*****"));
 ```
 
-Or through the configuration:
+This is undesirable because it puts secrets directly in your code. Hopefully, this will fails SonarQube. The prefered way is through configuration:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "resources": {
+        "authorizations": [
+           {
+              "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/AppRegistrationResource#",
+                          "contentType": "application/vnd.celastrinajs.attribute+json;AppRegistrationResource"},
+              "id": "4e8998ea-960e-4b41-9cd5-a958f0b1a0f6",
+              "authority": "https://login.microsoftonline.com",
+              "tenant": "aca6efbd-fb89-4b1f-843c-9824be98c85b",
+              "secret": "*****~lkwV*****vK24XVB*****scPE4*****"
+           }
+        ] 
+      }
+  ]
+}
+```
+
+Notice the client secret in plain sight of the configuration. While this is an option, obviously you would not want to do this and use a property reference instead:
 
 ```
 {
@@ -443,7 +476,10 @@ Or through the configuration:
               "id": "4e8998ea-960e-4b41-9cd5-a958f0b1a0f6",
               "authority": "https://login.microsoftonline.com,
               "tenant": "aca6efbd-fb89-4b1f-843c-9824be98c85b",
-              "secret": "*****~lkwV*****vK24XVB*****scPE4*****"
+              "secret": {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
+                                     "contentType": "application/vnd.celastrinajs.attribute+json;Property"},
+                         "key": "config_client_secret",
+                         "type": "string"}
            }
         ] 
       }
@@ -451,8 +487,18 @@ Or through the configuration:
 }
 ```
 
+The property "config_client_secret" would then contain a Vault reference either following standard vault reference configs for App Configuration, or using Celastrina Vault Reference for local Function App Settings which is the same as App config:
 
-#### Compatibility with other libraries that require access to resource authorizations
+```
+{
+    "content_type": "application/vnd.microsoft.appconfig.keyvaultref+json;charset=utf-8",
+    "uri": "full URL/URI to your secret in Key Vault."
+}
+```
+
+Additionally, you could just place the entire authorization section in an array property reference using a Key Vault reference, effectively putting the entire authorizations configuration in Key Vault for security and performance, reducing the number of calls to Key Vault if you have multiple App Registrations to configure.
+
+#### Compatibility with other Microsoft libraries that require access to resource authorizations
 
 Celastrina's ResourceManager provides a compatibility interface to allow other Microsoft Javascript/Typescript packages to leverage the ResourceManager, per the Microsoft documentation, this is known as a TokenCredential. A classic example is using token based authorization in CosmosDB. To get a Token Credential, invoke the "getTokenCredential" of the resource manager and pass this into any Microsoft library that requires a credential.
 
@@ -468,11 +514,14 @@ const client = new CosmosClient({endpoint: "endpoint_url",
 
 ```
 
-...
-
-#### Permission
+### Permission
 
 ...
+
+### Putting it all Together
+
+...
+
 
 ## HTTP Configuration
 
