@@ -115,13 +115,11 @@ with each add-ons configuration in their respective Configuration object. Becaus
 
 ## Core Configuration
 
-***
-
 ### Application Properties and Cache
 
-Celastrina gets application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache properties for a predetermined amount of time.
+Celastrina gets application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache property values for a predetermined amount of time, allowing for increased performance at application runtime.
 
-It is recommended to use all three options in your application, going from local App Service Configuration -> Azure App Configuration -> Key Vault for secrets. To do this you must create a User Managed Identity and configure your Azure Function to use this identity. From there you must grant read RBAC permissions to your desired Azure App Configuration and Azure Key Vault. Once configured an authorized, you must instruct your Azure Function to use Azure App Configuration. To do this, add an Application Setting in your desired deployment slot named "celastrinajs.core.property.appconfig.config" with the following JSON:
+It is recommended to use all four property feature in your application, going from local App Service Configuration -> Azure App Configuration -> Key Vault for secrets-> Property Cache. To do this you must create a User Managed Identity and configure your Azure Function to use this identity. From there you must grant read RBAC permissions to your desired Azure App Configuration and Azure Key Vault. Once configured an authorized, you must instruct your Azure Function to use Azure App Configuration. To do this, add an Application Setting in your desired deployment slot named "celastrinajs.core.property.appconfig.config" with the following JSON:
 
 
 ```
@@ -146,7 +144,7 @@ Example:
 | :--- | :---: | :--- |
 | store | String | The configuration store name of the App Configuration.|
 | label | String | The label name of the configuration item. The default value is 'development'.|
-| useValue | boolean | Tell the PropertyManager in Celastrina to follow references to Key Vault in App Configuration.|
+| useVault | boolean | Tell the PropertyManager in Celastrina to follow references to Key Vault in App Configuration.|
 
 From here you can add an App Configuration named "celastrina_config" containing the JSON config as described in this section. You may alternatively skip the App Configuration directive and simple load the config by adding an Application Property named "celastrina_config" to your local Azure Function with the same JSON payload.
 
@@ -164,9 +162,20 @@ const _config = new Configuration(“MyFirstFunction”, "celastrina_config");
 
 On bootstrap, Celastrina will securely connect to Azure App Configuration using the managed identity you configured, request configuration "celastrina_config", and begin bootstrapping from the JSON specified. Celastrina has a special life-cycle when bootstrapping from a JSON configuration that allows property replacement before the configuration is bootstrapped. This can be useful for allowing secure configuration items in Azure Key Vault without containing the whole JSON configuration.
 
-### Configuring Resources & Authorizations
+### Configuring Resources Authorizations
 
 ...
+
+#### Compatibility with MSAL and other libraries that require access to resource authorizations
+
+Celastrina's ResourceManager provides a compatibility interface to allow other Microsoft Javascript/Typescript packages to leverage the ResourceManager, per the Microsoft documentation, this is known as a Token Credential. A classic example is using token based authorization in CosmosDB. To get a Token Credential, invoke the "getTokenCredential" of the resource manager and pass this into any Microsoft library that requires a credential.
+
+Example:
+
+```
+// Using CosmosDB and a Token Credential
+
+```
 
 ### Configuring Authentication
 
@@ -177,8 +186,6 @@ On bootstrap, Celastrina will securely connect to Azure App Configuration using 
 ...
 
 ## HTTP Configuration
-
-***
 
 ...
 
