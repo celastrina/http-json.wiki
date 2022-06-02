@@ -280,9 +280,97 @@ context.properties.getObject("property_key", null);
 
 ### Configuring Resources Authorizations
 
-...
+Resource Authorizations define how Celastrina functions will access other PaaS resources within Azure. The most common are System Managed, or User Managed Identities and are key to providing secure access across your application ecosystem. Celastrina also supports using Application Registrations with client secrets. IMHO, App Registrations should be limited for a few reasons:
 
-#### Compatibility with MSAL and other libraries that require access to resource authorizations
+* Its difficult to manage client secrets, whom should be using what secret, and when those secrets expire.
+* Its represents a single identity that if compromised impacts ALL features of you application.
+* Violated least-privileged access. Granting RBAC rights to an app registration elevated ALL users of the App Registration to the highest security level assigned, possibly allowing some features access to information or capabilities they shouldn't have.
+
+Using System or User Managed Identities provides the most granular access to privileges and reduces your security footprint, ultimately strengthening your security posture.
+
+#### System Managed Identities
+
+Outside of both configuring your Function App to use System Managed Identities, and granting access to PaaS services, using System Managed identities is pretty straightforward, requiring no further configuration to Celastrina. To get an access token for a resource from a System Managed Identity simply use the ResourceManager from the context of your Celastrina function.
+
+```
+// Get a JWT access token for Microsoft Graph.
+// Using the context helper.
+let _jwt = await context.getAuthorizationToken("https://graph.windows.net/"); // Defaults to System Managed Identity.
+
+// OR from the ResourceManager
+let _jwt = await context.authorizations.getToken("https://graph.windows.net/"); // Defaults to System Managed Identity.
+
+// Or through a ResourceAuthorization in the ResourceManager
+let _auth = await context.authorizations.getResource(); // Defaults to System Managed Identity.
+let _jwt = await _auth.getToken("https://graph.windows.net/");
+```
+
+#### User Managed Identities
+
+You must first create a Managed Identity in Azure, then configure your Function App to use a User Managed Identity. You can configure multiple User Managed Identities for a Function App and configure Celastrina which Identity to use with which set of resources.
+
+There are two ways to configure a User Managed Identity, programatically, or through the Configuration. First programmatically:
+
+```
+const _config = new Configuration(“MyFirstFunction”);
+
+// Sync, can use await with getResource if in a Promise
+let _rma = _config.resources.getResourceSync(); // do not specify an identity id, just like a System Managed Identity
+_rma.addResourceMapping("3d548bb0-bec7-48bc-a1c7-394aab27b8f8", "https://graph.windows.net/");
+
+```
+
+The above code instructs the Celastrina Resource Manager to allow the User Managed Identity with ID "3d548bb0-bec7-48bc-a1c7-394aab27b8f8" to use access tokens for the Microsoft Graph resource "https://graph.windows.net/". As stated before, the Managed Identity MUST be granted access via RBAC or Policy before tokens can be generated. To use the configuration:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "resources": {
+        "identity": {
+          "mappings": [
+            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/PrincipalMapping#",
+                         "contentType": "application/vnd.celastrinajs.attribute+json;PrincipalMapping"},
+              "principal": "3d548bb0-bec7-48bc-a1c7-394aab27b8f8",
+              "resource": "https://graph.windows.net/"}]
+        }
+      }
+  ]
+}
+```
+
+Additionally, you may use a resource property reference to store the mapping in App Configuration, Key Vault, or App Settings, outside the Configuration:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "resources": {
+        "identity": {
+          "mappings": [
+            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/PrincipalMapping#",
+                         "contentType": "application/vnd.celastrinajs.attribute+json;PrincipalMapping"},
+              "principal": "3d548bb0-bec7-48bc-a1c7-394aab27b8f8",
+              "resource": "https://graph.windows.net/"}]
+        }
+      }
+  ]
+}
+```
+
+The current version of Celastrina only supports one user managed identity per resource. So configuring two or more User Managed Identities for a single resource like "https://graph.windows.net/" will result in only the last identity being allowed to request access tokens for Microsoft Graph. This limitation is deliberate as the access rights in Azure are extremely granular; it would be almost impossible for the ResourceManager to know if you want to a *.Read vs. *.Write against Microsoft Graph, or CosmosDB, etc... In cases where you might have READ ONLY and separate WRITE ONLY identities for a resource, seperate Function Apps with separate configurations would be required. This makes sense as a developer would have access to either if only using a single Function App and would be at their discretion as to use one privileged identity over the other appropriately, possibly lowering your security posture.
+
+The reason why User Managed Identity Resource mapping are assigned to the same default ResourceAuthorization as the System Managed Identity is because Function Apps handle them the exact same way, using the local identity asserter. The only difference is a addition query parameter of the principal when using User Managed Identities.
+
+#### App Registration Identities
+
+
+
+#### Compatibility with other libraries that require access to resource authorizations
 
 Celastrina's ResourceManager provides a compatibility interface to allow other Microsoft Javascript/Typescript packages to leverage the ResourceManager, per the Microsoft documentation, this is known as a TokenCredential. A classic example is using token based authorization in CosmosDB. To get a Token Credential, invoke the "getTokenCredential" of the resource manager and pass this into any Microsoft library that requires a credential.
 
@@ -294,7 +382,7 @@ Example:
 const { CosmosClient } = require("@azure/cosmos");
 
 const client = new CosmosClient({endpoint: "endpoint_url", 
-    aadCredentials: context.authorizations.getTokenCredential() }); // Default to use local System Managed Identity
+    aadCredentials: await context.authorizations.getTokenCredential() }); // Default to use local System Managed Identity
 
 ```
 
