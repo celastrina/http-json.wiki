@@ -188,11 +188,11 @@ The Core configuration has a section for configuring property cache under the "p
 | :--- | :---: | :--- |
 | ttl | number | The numeric expression of the unit of time all properties will be cached unless overridden. |
 | unit | string | The time unit, default is "minutes" |
-| controls| string | Optional Array of [CacheControl](https://github.com/celastrina/http-json/wiki#Cache) objects |
+| controls| string | Optional Array of [CacheControl](https://github.com/celastrina/http-json/wiki#CacheProperty) objects |
 
 NOTE: The ttl and unit attributes must be within the limits of the [momentjs](https://momentjs.com/) specification.
 
-#### CacheControl
+#### CacheProperty
 
 | Name | Type | Description |
 | :--- | :---: | :--- |
@@ -203,6 +203,38 @@ NOTE: The ttl and unit attributes must be within the limits of the [momentjs](ht
 | noExpire | boolean | Optional indicator to never let the cache value for this attribute expire. Value should always be **true**, otherwise omit the attribute. |
 
 NOTE: The ttl and unit attributes must be within the limits of the [momentjs](https://momentjs.com/) specification.
+
+Example:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "properties": {
+        "cache": {
+          "ttl": 5,
+          "unit": "minutes",
+          "controls": [
+            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/CacheProperty#",
+                         "contentType": "application/vnd.celastrinajs.attribute+json;CacheProperty"},
+              "key": "property-key-one",
+              "ttl": 2,
+              "unit": "minutes"},
+            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/CacheProperty#",
+                         "contentType": "application/vnd.celastrinajs.attribute+json;CacheProperty"},
+              "key": "property-key-two",
+              "noCache": true},
+            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/CacheProperty#",
+                         "contentType": "application/vnd.celastrinajs.attribute+json;CacheProperty"},
+              "key": "property-key-three",
+              "noExpire": true}]
+        }
+     }
+  ]
+}
+```
 
 ***
 
