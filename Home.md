@@ -173,7 +173,7 @@ Celastrina's ResourceManager provides a compatibility interface to allow other M
 Example:
 
 ```
-<span style="color:green">// Using CosmosDB and a TokenCredential inside a Celastrina function.</span>
+`<span style="color:green">// Using CosmosDB and a TokenCredential inside a Celastrina function.</span>`
 
 const { CosmosClient } = require("@azure/cosmos");
 
