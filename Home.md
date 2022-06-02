@@ -168,12 +168,17 @@ On bootstrap, Celastrina will securely connect to Azure App Configuration using 
 
 #### Compatibility with MSAL and other libraries that require access to resource authorizations
 
-Celastrina's ResourceManager provides a compatibility interface to allow other Microsoft Javascript/Typescript packages to leverage the ResourceManager, per the Microsoft documentation, this is known as a Token Credential. A classic example is using token based authorization in CosmosDB. To get a Token Credential, invoke the "getTokenCredential" of the resource manager and pass this into any Microsoft library that requires a credential.
+Celastrina's ResourceManager provides a compatibility interface to allow other Microsoft Javascript/Typescript packages to leverage the ResourceManager, per the Microsoft documentation, this is known as a TokenCredential. A classic example is using token based authorization in CosmosDB. To get a Token Credential, invoke the "getTokenCredential" of the resource manager and pass this into any Microsoft library that requires a credential.
 
 Example:
 
 ```
-// Using CosmosDB and a Token Credential
+<span style="color:green">// Using CosmosDB and a TokenCredential inside a Celastrina function.</span>
+
+const { CosmosClient } = require("@azure/cosmos");
+
+const client = new CosmosClient({endpoint: "endpoint_url", 
+                                 aadCredentials: context.authorizations.getTokenCredential() }); // Default to use local System Managed Identity
 
 ```
 
