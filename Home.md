@@ -315,7 +315,7 @@ There are two ways to configure a User Managed Identity, programatically, or thr
 const _config = new Configuration(“MyFirstFunction”);
 
 // Sync, can use await with getResource if in a Promise
-let _rma = _config.resources.getResourceSync(); // do not specify an identity id, just like a System Managed Identity
+let _rma = _config.resources.getResourceSync(); // ude default, just like a System Managed Identity
 _rma.addResourceMapping("3d548bb0-bec7-48bc-a1c7-394aab27b8f8", "https://graph.windows.net/");
 
 ```
@@ -341,7 +341,7 @@ The above code instructs the Celastrina Resource Manager to allow the User Manag
 }
 ```
 
-Additionally, you may use a resource property reference to store the mapping in App Configuration, Key Vault, or App Settings, outside the Configuration:
+Additionally, you may use a property reference to store the mapping in App Configuration, Key Vault, or App Settings, outside the Configuration:
 
 ```
 {
@@ -352,14 +352,66 @@ Additionally, you may use a resource property reference to store the mapping in 
       "resources": {
         "identity": {
           "mappings": [
-            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/PrincipalMapping#",
-                         "contentType": "application/vnd.celastrinajs.attribute+json;PrincipalMapping"},
-              "principal": "3d548bb0-bec7-48bc-a1c7-394aab27b8f8",
-              "resource": "https://graph.windows.net/"}]
+            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
+                         "contentType": "application/vnd.celastrinajs.attribute+json;Property+PrincipalMapping"},
+             "key": "config_principal_mapping",
+             "type": "object"}]
         }
       }
   ]
 }
+```
+
+You will then add to either your App Settings or App Configuration (whichever one you used) the follow JSON named "config_principal_mapping":
+
+```
+{
+    "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/PrincipalMapping#",
+                "contentType": "application/vnd.celastrinajs.attribute+json;PrincipalMapping"},
+    "principal": "3d548bb0-bec7-48bc-a1c7-394aab27b8f8",
+    "resource": "https://graph.windows.net/"
+}
+```
+
+Finally, you may replace the entire mappings array:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "resources": {
+        "identity": {
+          "mappings": [
+            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
+                         "contentType": "application/vnd.celastrinajs.attribute+json;Property+[PrincipalMapping]",
+                         "expand": true},
+             "key": "config_principal_mappings",
+             "type": "object"}]
+        }
+      }
+  ]
+}
+```
+
+Note new content type of "application/vnd.celastrinajs.attribute+json;Property+", followed by the normal PrincipalMapping contentType. This tells the PropertyManager to load another property whose content type is "application/vnd.celastrinajs.attribute+json;PrincipalMapping". Additionally, not the square brackets around the target contentType "[PrincipalMapping]". This indicates an array. There is also a special directive in the meta-data called "expand" set to true. This effectively merges the array from the property reference with the mapping array that is there. Without this directive, the mappings array would be replaced with the new array, not merged. This allows you to merge multiple arrays in multiple properties into one array. Now, as above, you will then add to either your App Settings or App Configuration (whichever one you used) the follow JSON array named "config_principal_mappings":
+
+```
+[
+    {
+        "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/PrincipalMapping#",
+                    "contentType": "application/vnd.celastrinajs.attribute+json;PrincipalMapping"},
+        "principal": "3d548bb0-bec7-48bc-a1c7-394aab27b8f8",
+        "resource": "https://graph.windows.net/"
+    },
+    {
+        "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/PrincipalMapping#",
+                    "contentType": "application/vnd.celastrinajs.attribute+json;PrincipalMapping"},
+        "principal": "3d548bb0-bec7-48bc-a1c7-394aab27b8f8",
+        "resource": "https://vault.azure.net"
+    }
+]
 ```
 
 The current version of Celastrina only supports one user managed identity per resource. So configuring two or more User Managed Identities for a single resource like "https://graph.windows.net/" will result in only the last identity being allowed to request access tokens for Microsoft Graph. This limitation is deliberate as the access rights in Azure are extremely granular; it would be almost impossible for the ResourceManager to know if you want to a *.Read vs. *.Write against Microsoft Graph, or CosmosDB, etc... In cases where you might have READ ONLY and separate WRITE ONLY identities for a resource, seperate Function Apps with separate configurations would be required. This makes sense as a developer would have access to either if only using a single Function App and would be at their discretion as to use one privileged identity over the other appropriately, possibly lowering your security posture.
