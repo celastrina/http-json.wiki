@@ -236,6 +236,41 @@ Example:
 }
 ```
 
+#### Access Properties in Code
+
+Once set up, you can access properties asynchronously from your App Settings or App Configuration in a Celastrina function using the context:
+
+```
+// Using the context helper
+context.getProperty("property_key", "default_value_to_return");
+
+// Using property manager
+context.properties.getProperty("property_key", "default_value_to_return");
+``` 
+
+You can also attempt to coerce string properties into stronger atomic types:
+
+```
+\\ coerce to a number
+context.properties.getNumber("property_key", 1024);
+```
+
+Additionally, you can also parse JSON by accessing properties as an Object:
+
+```
+\\ coerce to an Object
+context.properties.getObject("property_key", null);
+```
+
+#### PropertyManager
+| Function Name | Arguments | Return Type | Description |
+| :--- | :---: | :---: | :--- |
+| getProperty | {string} key
+                {null|string} [defaultValue = null] | string  | Returns a string value of the property. |
+
+
+
+
 ***
 
 ***
