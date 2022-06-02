@@ -71,8 +71,8 @@ The root of the configuration is straight forward:
 }
 ```
 
-Because Celastrina supports the concepts of add-ons, custom JSON content types are used for each configuration section, or element, 
-of the configurations array. The contents types are as follows: 
+Core to Celastrina are the concepts of add-ons. Each add-on optionally has its own configuration object. To maintain configuration stability Celastrina uses name-spaced configurations. Name spacing follows a pattern similar to JSON schema, where each configuration object has a meta attribute named "$object", in it, is a string attribute called "contentType". These content types follow the W3 content-type header convention for vendor specific JSON, in the example of the HTTP add-on this would be:
+
 * application/vnd.celastrinajs.config+json;Core
 * application/vnd.celastrinajs.config+json;HTTP
 
@@ -91,7 +91,29 @@ Example:
 }
 ```
 
-The core configuration specifies how the @celastrina/core behaves, a necessary dependency for the HTTP add-ons. The rest of this section will discuss configuring 2celastrina/core and its supporting feature.
+All add-ons are derived from @celastrina/core and any application may use more then one add-on. The core handles common features across any Azure Function including property management, permissions, resource authorizations, function/add-on life-cycle, and logging, typically making "application/vnd.celastrinajs.config+json;Core" part of any Celastrina configuration. 
+
+A typical unsecured HTTPS JSON based function might include the core, http, and captcha add-ons, making the configuration JSON look something like:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"contentType": "application/vnd.celastrinajs.config+json;Core"}
+    },
+    {
+      "$object": {"contentType": "application/vnd.celastrinajs.config+json;HTTP"}
+    },
+    {
+      "$object": {"contentType": "application/vnd.celastrinajs.config+json;CAPTCHA"}
+    }
+  ]
+}
+```
+
+with each add-ons configuration in their respective Configuration object. Because the core is essential to any Celastrina implementation, and the HTTP add-on is the most commonly used, this Wiki will cover both the Core and HTTP configurations. You may also get a better understanding of the core in the  repository wiki at [@celatrina/core](https://www.npmjs.com/package/@celastrina/core).
+
+## Core
 
 ### Application Properties and Cache
 
