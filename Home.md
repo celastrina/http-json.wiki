@@ -119,7 +119,7 @@ with each add-ons configuration in their respective Configuration object. Becaus
 
 Celastrina gets application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache property values for a predetermined amount of time, allowing for increased performance at application runtime. These are all controlled by the PropertyManager.
 
-The PropertyManager will attempt to resolve property is the following manner, depending on its underlying type:
+The PropertyManager will attempt to resolve properties is the following manner depending on its underlying type:
 
 #### AppSettingsPropertyManager
 
@@ -135,7 +135,7 @@ The PropertyManager will attempt to resolve property is the following manner, de
 3. If vault reference
 3. If Vault Reference and vault enabled, follow reference and get from vault.
 4. Cache using default or cache override rules.
-5. If not found, GOTO step 2 of [AppSettingsPropertyManager](/#AppSettingsPropertyManager).
+5. If not found, GOTO step 2 of [AppSettingsPropertyManager](https://github.com/celastrina/http-json/wiki#appsettingspropertymanager).
 
 Celastrina will use the AppSettingsPropertyManager by default. To use the AppConfigPropertyManager either explicitly set the PropertyManager in code to the AppConfigPropertyManager:
 
@@ -144,7 +144,7 @@ const _config = new Configuration(“MyFirstFunction”);
 _config.setPropertyManager(new AppConfigPropertyManager("store_name"));
 ```
 
-Or create an app Setting in your Function App named "celastrinajs.core.property.appconfig.config" with the following JSON configuration:
+Or create an App Setting in your Function App named "celastrinajs.core.property.appconfig.config" with the following JSON configuration:
 
 ```
 {
@@ -170,9 +170,39 @@ Example:
 | label | String | The label name of the configuration item. The default value is 'development'.|
 | useVault | boolean | Tell the PropertyManager in Celastrina to follow references to Key Vault in App Configuration.|
 
+For App Configuration and/or Key Vault to work, you must use either a System or User Managed Identity on this function and configure the apprpriate RBAC access in App Configuration and/or Access Policies in Key Vault.
 
+#### Configuring Property Cache
 
+The Core configuration has a section for configuring property cache under the "properties" attribute. Here you can control the global cache configuration and override individual properties cache.
 
+#### Properties
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| cache | Object | An Object of type [Cache](https://github.com/celastrina/http-json/wiki#Cache) |
+
+#### Cache
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| ttl | number | The numeric expression of the unit of time all properties will be cached unless overridden. |
+| unit | string | The time unit, default is "minutes" |
+| controls| string | Optional Array of [CacheControl](https://github.com/celastrina/http-json/wiki#Cache) objects |
+
+NOTE: The ttl and unit attributes must be within the limits of the [momentjs](https://momentjs.com/) specification.
+
+#### CacheControl
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| key | string | The key of the property to override. |
+| ttl | number | Optional numeric expression of the unit of time all properties will be cached unless overridden. Required if not using noCache.|
+| unit | string | The time unit, default is "minutes". Required if using ttl |
+| noCache | boolean | Optional indicator to never cache this property and always go to the origin. Required if not using ttl OR noExpire. Value should always be **true**, otherwise omit the attribute. |
+| noExpire | boolean | Optional indicator to never let the cache value for this attribute expire. Value should always be **true**, otherwise omit the attribute. |
+
+NOTE: The ttl and unit attributes must be within the limits of the [momentjs](https://momentjs.com/) specification.
 
 ***
 
