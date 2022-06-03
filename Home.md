@@ -915,7 +915,7 @@ The AESSessionManager uses 256 bit AES encryption so the IV and Key are limited 
       "$object": {"contentType": "application/vnd.celastrinajs.config+json;HTTP"},
       "session": {
         "manager": {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
-                       "contentType": "application/vnd.celastrinajs.attribute+json;Property+[AESSessionManager]", 
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Property+AESSessionManager", 
                        "expand": true},
             "key": "config_encrypted_session_manager",
             "type": "object"}
