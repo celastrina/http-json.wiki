@@ -969,6 +969,34 @@ Obviously, you will also need to have the AESSessionManager configured in the HT
 
 ...
 
+## HTTP Add-on Lifecycle
+
+The HTTP add-on overrides the process lifecycle above. There it inspects the HTTP method of the request and automatically invokes an async function named after the HTTP method. So, a GET would invoke a method named "async _get(context)", POST, "async _post(context)", and so on. You can also override a catch-all function named "async unhandledRequestMethod(context)" to catch and requests that were configured by your Function App but not implemented in your code. Examples:
+
+```
+class MyFirstFunction extends JSONHTTPFunction {
+    constructor(config) {
+        super(config);
+    } 
+
+    async _get(context) {
+        //
+    }
+    
+    async _put(context) {
+        //
+    }
+
+    async _post(context) {
+        //
+    }
+
+    async unhandledRequestMethod(context) {
+        //
+    }
+}
+```
+
 ## HTTP Function
 
 ...
