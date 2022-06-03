@@ -1012,7 +1012,7 @@ Obviously, you will also need to have the AESSessionManager configured in the HT
 
 ## HTTP Add-on Lifecycle
 
-The HTTP add-on overrides the process lifecycle above. There it inspects the HTTP method of the request and automatically invokes an async function named after the HTTP method. So, a GET would invoke a method named "async _get(context)", POST, "async _post(context)", and so on. You can also override a catch-all function named "async unhandledRequestMethod(context)" to catch and requests that were configured by your Function App but not implemented in your code. Examples:
+The HTTP add-on overrides the process(context) lifecycle above. There it inspects the HTTP method of the request and automatically invokes an async function named after the HTTP method. So, a GET would invoke a method named "async _get(context)", POST, "async _post(context)", and so on. You can also override a catch-all function named "async unhandledRequestMethod(context)" to catch and requests that were configured by your Function App but not implemented in your code. Examples:
 
 ```
 class MyFirstFunction extends JSONHTTPFunction {
@@ -1033,18 +1033,47 @@ class MyFirstFunction extends JSONHTTPFunction {
     }
 
     async unhandledRequestMethod(context) {
-        //
+        // this is an unusual case but covers you if you added an allowed HTTP method to your
+        // function.json but did not implement a method function in your object.
     }
 }
 ```
 
 ## HTTP Function
 
-...
+There are two types of HTTP function available with the HTTP add-on. The JSONHTTPFunction and, of course, the HTTPFunction. When using raw HTML, use the HTTPFunction, if using JSON use JSONHTTPFunction. These functions use content-type aware Context object such that JSONHTTPFunction and HTTPFunction will use application/json and text/plain content-types respectively without intervention from the implementor. While not improbable, in today's day-and-age we are still heavily focused on XHR JSON, so this documentation will only focus on using JSONHTTPFunction. To use JSON, simple foolow the quick-start or do the following:
 
-### Method Functions
+```
+const {LOG_LEVEL, CelastrinaError, Configuration} = require(“@celastrina/core”);
+const {HTTPAddOn, JSONHTTPContext, JSONHTTPFunction} = require(“@celastrina/http”);
 
-...
+class MyFirstFunction extends JSONHTTPFunction {
+    constructor(config) {
+        super(config);
+    } 
+
+    async _get(context) {
+        context.log(“Welcome to Celastrina!”, LOG_LEVEL.INFO, “MyFirstFunction._get(context)”);
+        context.send({name: “sample”, message: "this is a test." }); // Return whatever object you’d like
+        context.done();
+    }
+}
+ 
+const _config = new Configuration(“MyFirstFunction”, "MyFirstFunction_Config");
+const _httpconfig = new HTTPAddOn();
+ 
+_config.addOn(_httpconfig);
+module.exports = new MyFirstFunction (_config);
+```
+
+If you've followed all the documentation above, you'll have a function that responds to an HTTP GET method with 200 OK:
+
+```
+{
+    name: “sample”, 
+    message: "this is a test."
+}
+```
 
 ### Header Parameters
 
