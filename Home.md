@@ -804,11 +804,10 @@ Now that we have those bits, lets configure the JWT add-on:
     {
       "$object": {"contentType": "application/vnd.celastrinajs.config+json;JWT"},
       "issuers": [{"$object": {"contentType": "application/vnd.celastrinajs.attribute+json;OpenIDJwtIssuer"},
-                      "issuer": "https://login.microsoftonline.com/mock_tenant/v2.0",
-                      "audiences": ["4159431a-1294-4b0d-9e24-be38b07839d1"],
-                      "assignments": ["default_user"],
-                      "configURL": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration"}
-      ],
+           "issuer": "https://login.microsoftonline.com/mock_tenant/v2.0",
+           "audiences": ["4159431a-1294-4b0d-9e24-be38b07839d1"],
+           "assignments": ["default_user"],
+           "configURL": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration"}],
       "parameter": {"$object": {"contentType": "application/vnd.celastrinajs.attribute+json;HTTPParameter"},
                     "parameter":  "header"},
       "name": "authorization",
