@@ -664,3 +664,6 @@ const _config = new Configuration(“MyFirstFunction”, "celastrina_config");
 ```
 
 On bootstrap, Celastrina will securely connect to Azure App Configuration using the managed identity you configured, request configuration "celastrina_config", and begin bootstrapping from the JSON specified. Celastrina has a special life-cycle when bootstrapping from a JSON configuration that allows property replacement before the configuration is bootstrapped. This can be useful for allowing secure configuration items in Azure Key Vault or referencing other configurations.
+
+# Next
+[HTTP Configuration](https://github.com/celastrina/http-json/wiki/HTTP-Configuration)
