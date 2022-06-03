@@ -1009,7 +1009,9 @@ There are many cases where your bad actor is a legitimate end-user of your appli
   "configurations": [
     {
       "$object": {"contentType": "application/vnd.celastrinajs.config+json;Core"},
-        "roleFactory": {"$object": {"contentType": "application/vnd.celastrinajs.attribute+json;SessionRoleFactory"}}
+        "roleFactory": 
+            {"$object": 
+               {"contentType": "application/vnd.celastrinajs.attribute+json;SessionRoleFactory"}}
       }
   ]
 }
@@ -1019,7 +1021,75 @@ Obviously, you will also need to have the AESSessionManager configured in the HT
 
 ### Putting it all Together
 
-...
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "properties": {
+        "cache": {
+          "ttl": 5,
+          "unit": "minutes"
+        }
+      },
+      "resources": {
+        "identity": {
+          "mappings": [
+            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/PrincipalMapping#",
+                         "contentType": "application/vnd.celastrinajs.attribute+json;PrincipalMapping"},
+              "principal": "3d548bb0-bec7-48bc-a1c7-394aab27b8f8",
+              "resource": "https://vault.azure.net"]
+        }
+      },
+      "authentication": {
+        "optimistic": true,
+        "permissions": [
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Permission#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission"},
+            "action": "put",
+            "roles": [
+              "administrator"
+            ],
+            "match": {"type": "MatchAny"}},
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Permission#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission"},
+            "action": "post",
+            "roles": [
+              "accountant"
+            ],
+            "match": {"type": "MatchAny"}}]
+      }
+    },
+    {
+      "$object": {"contentType": "application/vnd.celastrinajs.config+json;HTTP"},
+      "session": {
+        "manager": {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Property+AESSessionManager", 
+                       "expand": true},
+            "key": "config_encrypted_session_manager",
+            "type": "object"}
+        }
+      }
+    },
+    {
+      "$object": {"contentType": "application/vnd.celastrinajs.config+json;JWT"},
+      "issuers": [
+          {"$object": {"contentType": "application/vnd.celastrinajs.attribute+json;OpenIDJwtIssuer"},
+           "issuer": "https://login.microsoftonline.com/mock_tenant/v2.0",
+           "audiences": ["4159431a-1294-4b0d-9e24-be38b07839d1"],
+           "assignments": ["default_user"],
+           "configURL": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration"}
+      ],
+      "parameter": {"$object": {"contentType": "application/vnd.celastrinajs.attribute+json;HTTPParameter"},
+                    "parameter":  "header"},
+      "name": "authorization",
+      "scheme": "Bearer",
+      "removeScheme": true
+    }
+  ]
+}
+```
 
 ## HTTP Add-on Lifecycle
 
