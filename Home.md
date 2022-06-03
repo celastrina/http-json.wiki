@@ -58,6 +58,26 @@ You will need to make a few updates to your function.json. You’ll need to add 
 }
 ```
 
+## Celastrina Lifecycle
+
+Celastrina takes overrides the default behavior of a NodeJS Function and wraps it in the execurte() method. Celastrina was designed to be a load-once, running many framework where bootstrapping the frameworks only occurs during a cold-start of the Azure Function. From there are configuration is cached, properties can be cached, and the function at that point is stateless as intended, processing requests with high performance. Keep in mind, an Azure Function App may fork addition processes to accommodate load, when this happens, a new instance of Celastrina will be bootstrapped and cached, processing requests until it is auto-scaled down. This is completely normal behavior so not unusual to see multiple bootstrap messages in the logs when your functions are under heavy load.
+
+Once the execute method is invoked the following lifecycle takes place:
+
+1. **initialize**: This initializes the Azure Context objects that were passed in to execute. Here a bootstrap lifecycle will be executed if this is the first time this Process is receiving a request. Bootstrapping will load configuration and prepare all the various managers and add-ons for use, then cache those configurations. Additionally, an implementor can override this method to do any initialization tasks.
+2. **authenticate**: The Sentry attempts to AuthN the request via the Authenticator Chain.
+3. **authorize**: The Sentry attempts to AuthZ the request using the Authorizor Chain.
+4. **validate**: This is a where the implementer of a function can override this method and perform all payload validation prior to processing the request.
+5. **load**: This is a where the implementer of a function can override this method and perform all data store lookups prior to processing the request. This is a greate place to get objects from CosmosDB or Postgres.
+6. **process**: This is where the implementer of a function should put your business process logic.
+7. **save**: This is a where the implementer of a function can override this method and perform all data store commits after processing the request.
+8. **terminate**: Opposite of initialize, this is a where the implementer of a function can override this method and perform any teardown.
+
+There is a special lifecycle that can happen anywhere during the cycles above:
+
+* exception: This is a where the implementer of a function can override this method and perform any exception business logic. If this happens before terminate, then the terminate lifecycle will run immediately after this. Any other unhandled or otherwise fatal exceptions are caught by Celastrina, logged, and then reported to the called as a 500.
+
+
 ## General Configuration
 
 Celastrina comes out-of-the-box with the ability to be configured at run-time via a common configuration JSON file. This 
