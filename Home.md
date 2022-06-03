@@ -844,8 +844,23 @@ As we learned above, because JWT is its own add-on, we have to include a new Con
 
 | Name | Type | Description |
 | :--- | :---: | :--- |
+| parameter | string | Can be one of "header", "query", or "body". Typically it is "header". |
 
-...
+
+The JWT add-on will add a special Authenticator JwtAuthenticator. This authenticator does the following:
+
+1. Parses and Decodes the JWT token from the specified HTTPParameter location.
+2. Gets the issuer claim (iss) from the decoded token and attempts to find a matching Issuer from the configuration.
+3. If no match is found, the request fails authentication and then follows normal AuthN/Z processing in @celastrina/core.
+4. If a match is found, the audience claim (aud) is pulled from the token and compared against the audiences configured for the issuer.
+5. If not audience matches a 401 is returned.
+6. If an audience matches the signature is verified with OpenID using the Configuration URL specified.
+7. If the signature does not verify a 401 is returned.
+8. If the signature verifies, the assignments specified in the Issuer configuration are applied to the Subject and normal AuthZ processing in @celastrina/core continues.
+
+The assignments attribute of the Issuer acts similarly to the RoleFactory, allowing you to add roles based on which Issuer/Audience the JWT token is generated from. This is especially useful in an Enterprise where you have both an AAD and an ADB2C, allowing your employees to have admin roles, and your customers application roles.
+
+The JWT add=on also includes a special Subject called the JwtSubject that maps common claims in the token to the Subject attributes. It will also grab roles claims from the JWT token and apply roles to the Subject Roles so the AD roles assigned through AAD/ADB2C will be applied as well.
 
 ### Cookie-based Session
 
