@@ -1171,12 +1171,35 @@ To set a binding in a method function:
 
 ```
 async _get(context) {
-    await context.getBinding("my-cookie-property", "my_session_value");
+    await context.setBinding("my-cookie-property", "my_session_value");
 }
 ```
 
 ### Helper methods for sending responses
 
-...
+There are plenty of helper methods for sending responses to the caller:
+
+```
+
+    // Send a Validation Error with a 400 response code.
+    context.sendValidationError(CelastrinaValidationError.newValidationError(...));
+
+    // Send a redirect to the caller.
+    context.sendRedirect("https://www.microsoft.com");
+
+    // Send a 500 server error to the caller
+    context.sendServerError(CelastrinaError.newError(...));
+
+    // Send a 401 Not Authorized error.
+    context.sendNotAuthorizedError(CelastrinaError.newError(...));
+
+    // Send a 403 Forbidden.
+    context.sendForbiddenError(CelastrinaError.newError(...));
+    
+    // and obviously, send a valid response.
+    context.send({some: "value"});
+```
+
+The standard send() method will detect if the response body has a valid object or not. If null is passed, then a 204 code is returned with no body.
 
 
