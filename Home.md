@@ -77,6 +77,47 @@ There is a special lifecycle that can happen anywhere during the cycles above:
 
 * exception: This is a where the implementer of a function can override this method and perform any exception business logic. If this happens before terminate, then the terminate lifecycle will run immediately after this. Any other unhandled or otherwise fatal exceptions are caught by Celastrina, logged, and then reported to the called as a 500.
 
+Example:
+
+```
+class MyFirstFunction extends JSONHTTPFunction {
+    constructor(config) {
+        super(config);
+    } 
+
+    async initialize(context) {
+        // load up my third party modules.
+    }
+
+    async load(context) {
+        // Read some stuff from a data store and put it into context.
+    }
+
+    async save(context) {
+        // Commit changed stuff to data store.
+    }
+
+    async _get(context) {
+        // send back the requested document from the context.
+    }
+
+    async _post(context) {
+        // Create a new document and place in context.
+    }
+
+    async _put(context) {
+        // Update document in context.
+    }
+
+    async terminate(context) {
+        // Tear-down my third party modules.
+    }
+
+    async exception(context) {
+        // Process any exceptions, or don't, remove to perform default behavior.
+    }
+}
+```
 
 ## General Configuration
 
