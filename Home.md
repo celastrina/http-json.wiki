@@ -784,9 +784,66 @@ On bootstrap, Celastrina will securely connect to Azure App Configuration using 
 
 ## HTTP Configuration
 
-Now that you understand the basics of the @celastrina/core we can configure or HTTP settings. First and foremost, let's get this application secure using Microsoft OpenID via AAD (or ADB2C) and JWT.
+Finally! You really came here to use the @celastrina/http and/jwt add-on's. Now that you understand the basics of the @celastrina/core we can configure our HTTP and JWT add-on settings. First and foremost, let's get this application secure using Microsoft OpenID via AAD (or ADB2C) and JWT.
 
 ### JWT OpenID Authentication and Authorization
+
+First, either set up your corporate Azure AD with users, or create and set up an Azure ADB2C, now lets get to the configuration. For now, I'll assume you know how to do this but I will add some tutorial references later.
+
+To configure JWT, you'll need the following information from your App Registration:
+
+* The Issuer string, typically: https://login.microsoftonline.com/<_tenant_id_>/v2.0
+* The audience (aud), typically the App or Client ID GUID: 4159431a-1294-4b0d-9e24-be38b07839d1
+* The OpenID Configuration URL, typically: https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
+
+Now that we have those bits, lets configure the JWT add-on:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"contentType": "application/vnd.celastrinajs.config+json;JWT"},
+      "issuers": [{"$object": {"contentType": "application/vnd.celastrinajs.attribute+json;OpenIDJwtIssuer"},
+                      "issuer": "https://login.microsoftonline.com/mock_tenant/v2.0",
+                      "audiences": ["4159431a-1294-4b0d-9e24-be38b07839d1"],
+                      "assignments": ["default_user"],
+                      "configURL": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration"}
+      ],
+      "parameter": {"$object": {"contentType": "application/vnd.celastrinajs.attribute+json;HTTPParameter"},
+                    "parameter":  "header"},
+      "name": "authorization",
+      "scheme": "Bearer",
+      "removeScheme": true
+    }
+  ]
+}
+```
+
+As we learned above, because JWT is its own add-on, we have to include a new Configuration object. JWT is bearer token based, this token cane be in many places, including the header, a query param, or in the body of a request that allows such. Typically it is in the header but Celastrina support any of the three. Lets walk through the configuration
+
+#### JWT
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| issuers | Array<Object> | An array of Issuer Objects. |
+| parameter | HTTPParameter | An instance of HTTPParameter defining where the bearer token is located. |
+| name | string | The name of the attribute(s) containing the bearer token at the location. For Query or Headers parameters, this is just a string name. For a body parameter, this is a dot-notation of the JSON object in the body, "authorization.token |
+| scheme | string | The scheme name of the token, Header example: Authorization: **_Bearer_** ==hfdghsdjgdsgh****... |
+| removeScheme | boolean | Instructs the Issuer to remove the scheme or not before processing the token, example: **_Bearer_** ==hfdghsdjgdsgh****... becomes _==hfdghsdjgdsgh****..._ before processing the JWT. |
+
+#### Issuer
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| issuer | string | The issuer URL. |
+| audiences | Array<string> | An array of audiences for this Issuer, typically the App Registrations App/Client ID. At this time, the current version of JWT does the equivellent of a MatchAny, such that, as long as any one of the JWT token audiences matches any one of the Issuer's audiences then the Issue presumes the request request satisfies this issuer. |
+| assignments | Array<string> | An array of roles to assign to the subject should it be verified with this issuer. |
+| configURL | string | The URL to the OpenID configuration for this issuer. |
+
+#### HTTPParameter 
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
 
 ...
 
