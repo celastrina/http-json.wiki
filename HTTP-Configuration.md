@@ -232,3 +232,6 @@ Obviously, you will also need to have the AESSessionManager configured in the HT
   ]
 }
 ```
+
+# Next
+[HTTP Function Add-On](https://github.com/celastrina/http-json/wiki/HTTP-Function-Add-On)
