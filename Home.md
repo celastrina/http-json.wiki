@@ -1077,16 +1077,106 @@ If you've followed all the documentation above, you'll have a function that resp
 
 ### Header Parameters
 
-...
+To get a Request Header in a method function:
+
+```
+async _get(context) {
+    let _value = await context.getRequestHeader("x-header-name");
+    
+    // you can also use a default value.
+
+    _value = await context.getRequestHeader("x-header-name", "my_default_value");
+}
+```
+
+To set a response header in a method function:
+
+```
+async _get(context) {
+    let _value = await context.setResponseHeader("x-header-name", "my_header_value");
+}
+```
 
 ### Query Parameters
 
-...
+To get a query parameter in a method function:
+
+```
+async _get(context) {
+    let _value = await context.getQuery("some_query_param");
+    
+    // you can also use a default value.
+
+    _value = await context.getQuery("some_query_param", "my_default_value");
+}
+```
 
 ### Session Parameters
 
-...
+To get a session parameter in a method function:
+
+```
+async _get(context) {
+    let _value = await context.session.getProperty("my-session-property");
+    
+    // you can also use a default value.
+
+    _value = await context.session.getProperty("my-session-property", "my_default_value");
+}
+```
+
+To set a session parameter in a method function:
+
+```
+async _get(context) {
+    await context.session.setProperty("my-session-property", "my_session_value");
+}
+```
 
 ### Cookie Parameters
+
+To get a cookie parameter in a method function:
+
+```
+async _get(context) {
+    let _value = context.cookies["my-cookie-property"];
+}
+```
+
+To set a cookie parameter in a method function:
+
+```
+async _get(context) {
+    context.cookies.["my-cookie-property"] = "my_session_value";
+}
+```
+
+The return type for all cookies is a Cookie Object.
+
+### Input and Output Bindings
+
+You can get/set Azure Function App binding via the context as well.
+
+```
+async _get(context) {
+    let _value = await context.getBinding("my-binding");
+
+    // you can also use a default value.
+
+    _value = await context.getBinding("my-binding", "my_default_value");
+}
+```
+
+To set a binding in a method function:
+
+```
+async _get(context) {
+    await context.getBinding("my-cookie-property", "my_session_value");
+}
+```
+
+### Helper methods for sending responses
+
+...
 
 
