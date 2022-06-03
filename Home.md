@@ -764,35 +764,9 @@ No permissions required for GET, Administrator permissions required for PUT, and
 }
 ```
 
-## HTTP Configuration
+### Loading the Configuration from a Property
 
-...
-
-### JWT OpenID Authentication and Authorization
-
-...
-
-### Cookie-based Session
-
-...
-
-### Putting it all Together
-
-...
-
-## Core Operation Lifecycle
-
-...
-
-
-***
-***
-
-***
-
-***
-
-From here you can add an App Configuration named "celastrina_config" containing the JSON config as described in this section. You may alternatively skip the App Configuration directive and simple load the config by adding an Application Property named "celastrina_config" to your local Azure Function with the same JSON payload.
+Now that we have our configuration we need to load it at runtime, to do that add an App Configuration named "celastrina_config" containing the JSON config as described in this section. You may alternatively skip the App Configuration directive and simple load the config by adding an Application Property named "celastrina_config" to your local Azure Function with the same JSON payload.
 
 Once Azure App Configuration is configured as an Application Setting, you can now specify the Celastrina bootstrap configuration in Azure App Configuration. Defining which property to load is an done in a constructor argument in the Configuration object:
 
@@ -808,14 +782,21 @@ const _config = new Configuration(“MyFirstFunction”, "celastrina_config");
 
 On bootstrap, Celastrina will securely connect to Azure App Configuration using the managed identity you configured, request configuration "celastrina_config", and begin bootstrapping from the JSON specified. Celastrina has a special life-cycle when bootstrapping from a JSON configuration that allows property replacement before the configuration is bootstrapped. This can be useful for allowing secure configuration items in Azure Key Vault or referencing other configurations.
 
+## HTTP Configuration
 
+Now that you understand the basics of the @celastrina/core we can configure or HTTP settings. First and foremost, let's get this application secure using Microsoft OpenID via AAD (or ADB2C) and JWT.
 
-***
+### JWT OpenID Authentication and Authorization
 
-***
+...
 
-***
+### Cookie-based Session
 
+...
+
+### Putting it all Together
+
+...
 
 ## HTTP Function
 
