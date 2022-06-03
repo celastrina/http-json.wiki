@@ -295,10 +295,10 @@ Outside of both configuring your Function App to use System Managed Identities, 
 ```
 // Get a JWT access token for Microsoft Graph.
 // Using the context helper.
-let _jwt = await context.getAuthorizationToken("https://graph.windows.net/"); // Defaults to System Managed Identity.
+let _jwt = await context.getAuthorizationToken("https://graph.windows.net/"); // Managed Identity.
 
 // OR from the ResourceManager
-let _jwt = await context.authorizations.getToken("https://graph.windows.net/"); // Defaults to System Managed Identity.
+let _jwt = await context.authorizations.getToken("https://graph.windows.net/"); // Managed Identity.
 
 // Or through a ResourceAuthorization in the ResourceManager
 let _auth = await context.authorizations.getResource(); // Defaults to System Managed Identity.
@@ -315,7 +315,7 @@ There are two ways to configure a User Managed Identity, programatically, or thr
 const _config = new Configuration(“MyFirstFunction”);
 
 // Sync, can use await with getResource if in a Promise
-let _rma = _config.resources.getResourceSync(); // ude default, just like a System Managed Identity
+let _rma = _config.resources.getResourceSync(); // ude default, Managed Identity
 _rma.addResourceMapping("3d548bb0-bec7-48bc-a1c7-394aab27b8f8", "https://graph.windows.net/");
 
 ```
@@ -654,7 +654,115 @@ In this example the DefaultRoleFactory is used by specifying the content type of
 
 ### Putting it all Together
 
-...
+Now that we have a basic understanding of the core configuration, lets put it all together.
+
+#### Basic function with property caching and no permissions
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "properties": {
+        "cache": {
+          "ttl": 5,
+          "unit": "minutes"
+      },
+      "authentication": {
+        "optimistic": true
+      }
+    }
+  ]
+}
+```
+
+#### Authorized function with property caching
+
+No permissions required for GET, Administrator permissions required for PUT, and Accountant permissions required for POST.
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "properties": {
+        "cache": {
+          "ttl": 5,
+          "unit": "minutes"
+        }
+      },
+      "authentication": {
+        "optimistic": true,
+        "permissions": [
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Permission#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission"},
+            "action": "put",
+            "roles": [
+              "administrator"
+            ],
+            "match": {"type": "MatchAny"}},
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Permission#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission"},
+            "action": "post",
+            "roles": [
+              "accountant"
+            ],
+            "match": {"type": "MatchAny"}}]
+      }
+    }
+  ]
+}
+```
+
+#### Authorized function with property caching and Graph Resource
+
+No permissions required for GET, Administrator permissions required for PUT, and Accountant permissions required for POST. Includes additional access to Key Vault for secrets used during PUT and POST.
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "properties": {
+        "cache": {
+          "ttl": 5,
+          "unit": "minutes"
+        }
+      },
+      "resources": {
+        "identity": {
+          "mappings": [
+            {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/PrincipalMapping#",
+                         "contentType": "application/vnd.celastrinajs.attribute+json;PrincipalMapping"},
+              "principal": "3d548bb0-bec7-48bc-a1c7-394aab27b8f8",
+              "resource": "https://vault.azure.net"]
+        }
+      },
+      "authentication": {
+        "optimistic": true,
+        "permissions": [
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Permission#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission"},
+            "action": "put",
+            "roles": [
+              "administrator"
+            ],
+            "match": {"type": "MatchAny"}},
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Permission#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission"},
+            "action": "post",
+            "roles": [
+              "accountant"
+            ],
+            "match": {"type": "MatchAny"}}]
+      }
+    }
+  ]
+}
+```
 
 ## HTTP Configuration
 
