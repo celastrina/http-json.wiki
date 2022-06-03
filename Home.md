@@ -926,6 +926,25 @@ The AESSessionManager uses 256 bit AES encryption so the IV and Key are limited 
 }
 ```
 
+### Session Based Roles
+
+Celastrina also provides a SessionRoleFactory that allows for additional Roles to be stored in session, including Encrypted sessions as defined above. As a security-conscious engineer, I like to expose as little as possible about the security in my application to the client. Encrypting roles in a session based cookie as apposed to in JWT is my personal preference. While enticing, JWT is not encrypted, only encoded then signed. Any claims are visible to the end user. While I get that JWT should be exchanged over anything other then HTTPS, and local session storage in browsers is the most secure its ever been, I am still irked about raw application role values being in JWT. I prefer to indicate in business process what "Actor(s)" the logged in user is playing without exposing the detailed role information like the technical role name. This can be jammed in the encrypted cookie where it can't be seen.
+
+There are many cases where your bad actor is a legitimate end-user of your application, and while everything is transferred securely, seeing your JWT token, cookies, and local session storage are straight forward in any modern browser. I hope I've made my case to use an encrypted Session cookies and place application roles within them, if not, that's okay, just dont use this feature. If so, you can configure Session roles using the role factory in the Core configuration:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"contentType": "application/vnd.celastrinajs.config+json;Core"},
+        "roleFactory": {"$object": {"contentType": "application/vnd.celastrinajs.attribute+json;SessionRoleFactory"}}
+      }
+  ]
+}
+```
+
+Obviously, you will also need to have the AESSessionManager configured in the HTTP add-on as well for this to work. From then on, placing your roles in the Session attribute named "roles" and an array of strings will instruct the HTTP add-on to load roles from Session into the Subject Roles prior to AuthN/Z.
+
 ### Putting it all Together
 
 ...
