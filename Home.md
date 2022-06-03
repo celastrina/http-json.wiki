@@ -530,10 +530,10 @@ When a function trigger is received the BaseFunction goes through AuthN/AuthZ vi
 
 #### Authorization (AuthZ)
 1. A new Assertion is created for the Subject.
-2. The Sentry will walk through the authorizor chain attempting to assert the Subject is authorized, or has a Permission for the action that is being performed. If it does, the the Role assignments granted by the permission are applied to the Subject. If it doesn't, no other Roles are applied to the Subject.
+2. The Sentry will walk through the authorizor chain attempting to assert the Subject is authorized, or has a Permission for the action that is being performed.
 3. If there are no other authorizors or no authorization can be asserted, and Celastrina is set for authentication optimistic, then AuthZ is complete, the Subject is effectively anon, and Celastrina will move on to its processing phases.
 4. If there are no other authorizors or no authorization can be asserted, and Celastrina is set for authentication pessimistic, then AuthZ fails and returns a 403.
-5. If any authorizor asserts this Subject, then Celastrina will move on to its processing phases with all roles applied by the Permission AND the RoleFactory.
+5. If any authorizor asserts this Subject, then Celastrina will move on to its processing phases.
 
 The above AuthZ is facilitated by the Concept of a Permission. A Permission is the combination of an action to be performed, the Roles that can perform it, and how to match those roles to the action. The Permission object has an authorize method that compares the Subject Roles to the Permission Roles, and if the ValueMatch criteria are met, the Subject is assumed to have permission to perform the action specified.
 
@@ -543,7 +543,114 @@ There are 3 default types of ValueMatch in Celastrina: MatchAny, MatchAll, and M
 * MatchAll requires all Subject Roles match all Permission Role assignments to be granted permission for the action.
 * MatchNone requires no Subject Role match any Permission Role assignments to be granted permission for the action.
 
-The default action for Celastring is called "process", but for HTTP, this action must be the HTTP method being invoked, such as GET, POST, PUT, DELETE, etc...
+The default action for Celastring is called "process", but for HTTP, this action must be the HTTP method being invoked, such as GET, POST, PUT, DELETE, etc... Permissions can be defined programmatically or in the configuration. Programmatically:
+
+```
+const _config = new Configuration(“MyFirstFunction”);
+_config.permissions.addPermission(new Permission("get", ["role1", role2"], new MatchAny()))
+                   .addPermission(new Permission("post", ["role3", role4"], new MatchAny()));
+```
+
+Through the configuration:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "authentication": {
+        "permissions": [
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Permission#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission"},
+            "action": "POST",
+            "roles": [
+              "role-4",
+              "role-5",
+              "role-6"
+            ],
+            "match": {"type": "MatchAll"}},
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Permission#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission", "version": "1.0.0"},
+            "action": "PUT",
+            "roles": {
+              "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
+                          "contentType": "application/vnd.celastrinajs.attribute+json;Property", "version": "1.0.0"},
+              "key": "mock_process-1-roles",
+              "type": "object"
+            },
+            "match": {"type": "MatchAny"}},
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Property+Permission"},
+            "key": "mock_permission",
+            "type": "object"},
+          {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Property+[Permission]", 
+                       "expand": true},
+            "key": "mock_permission_expand",
+            "type": "object"}]
+      }
+    }
+  ]
+}
+```
+
+Like the rest of the configuration you'll note that property replaces can be used in any combination, with this configuration explicitly defining a Permission, defining the next whose roles come from another property, then next permission completely from another property, and the append an array of permission from yet another property. For now, lets focus in on the Permission configuration itself:
+
+#### Permission
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| action | string | The action this permission applies to. The default action in Celastrina is "process", but in HTTP add-on this corresponds to the HTTP Method being invoked: GET, PUT, POST, DELETE, etc... |
+| roles | Array<string> | An array of strings representing the roles to match to perform this action. |
+| match | ValueMatch | A ValueMatch object defining how to match Subject Roles against the Permission Roles. |
+
+#### ValueMatch
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| type | string | Can be one of "MatchAny", "MatchAll", or "MatchNone". |
+
+#### Authentication Optimism
+
+You can set Celastrina to authentication optimistic or pessimistic in the configuration:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "authentication": {
+          "optimistic": true
+      }
+}
+``` 
+#### Role Factories
+
+As stated earlier, you can specify a RoleFactory to retrieve Subject roles from things like cookies, or other claims in the Subject, or any other place you see fit during Authentication. The DefaultRoleFactory is used by @celastrina/core if no other value is specified, which basically does nothing. You can create your own role factory by Extending RoleFactory and specifying it programmatically or in configuration. Programatically:
+
+```
+const _config = new Configuration(“MyFirstFunction”);
+_config.setRoleFactory(new MyCustomRoleFactory());
+```
+
+Or through configuration:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core#",
+                  "contentType": "application/vnd.celastrinajs.config+json;Core"},
+      "authentication": {
+          "roleFactory": {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/RoleFactory#",
+                                    "contentType": "application/vnd.celastrinajs.attribute+json;RoleFactory"}}
+      }
+}
+```
+
+In this example the DefaultRoleFactory is used by specifying the content type of "application/vnd.celastrinajs.attribute+json;RoleFactory". You will need to create your own AttributeParser with unique content type to create your RoleFactory during configuration, but this will not be covered at this time.
 
 ### Putting it all Together
 
