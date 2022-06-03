@@ -184,3 +184,5 @@ A typical unsecured HTTPS JSON based function might include the core, http, and 
 ```
 
 with each add-ons configuration in their respective Configuration object. Because the core is essential to any Celastrina implementation, and the HTTP add-on is the most commonly used, this Wiki will cover both the Core and HTTP configurations. You may also get a better understanding of the core in the  repository wiki at [@celatrina/core](https://www.npmjs.com/package/@celastrina/core).
+
+# Next
