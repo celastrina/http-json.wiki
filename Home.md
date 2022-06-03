@@ -1175,6 +1175,20 @@ async _get(context) {
 }
 ```
 
+### URI Bindings
+
+To get a URI bindings in a method function:
+
+```
+async _get(context) {
+    let _value = await context.getURIBinding("id");
+
+    // you can also use a default value.
+
+    _value = await context.getURIBinding("id", "my_default_value");
+}
+```
+
 ### Helper methods for sending responses
 
 There are plenty of helper methods for sending responses to the caller:
@@ -1201,5 +1215,20 @@ There are plenty of helper methods for sending responses to the caller:
 ```
 
 The standard send() method will detect if the response body has a valid object or not. If null is passed, then a 204 code is returned with no body.
+
+## Other Helpful Context Functions
+```
+// Get the HTTP method
+context.method;
+
+// Get origin URL
+context.url;
+
+// Get the Azure Function App request object
+context.request;
+
+// Get the raw request.
+context.raw;
+```
 
 
