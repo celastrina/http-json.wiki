@@ -863,7 +863,68 @@ The JWT add=on also includes a special Subject called the JwtSubject that maps c
 
 ### Cookie-based Session
 
-...
+In the spirit of REST based Microservices that are Cloud Scale and Cloud Native, your functions should be atomic, stateless, and as async as possible. To help facilitate the "stateless" requirement most modern applications rely on frameworks who store information in Session storage and/or cookies. Celastrina fully supports the concept of a server-side-only session in an encrypted cookie. I can't emphasize enough that this is a server-side-only session, as decrypting it on the client would defeat the purpose of encrypting it in the first place. ;) This is especially useful in long-running transactions where some state must be kept between requests and there is low trust in the client environment. The current version of Celastrina only supports AES encrypted session cookies but future versions will support non-encrypted as well.
+
+To use Session cookies, we must configure the HTTP add-on:
+
+#### AES Encrypted Session Cookie
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"contentType": "application/vnd.celastrinajs.config+json;HTTP"},
+      "session": {
+        "manager": {"$object": {"contentType": "application/vnd.celastrinajs.attribute+json;AESSessionManager"},
+                      "parameter": "cookie",
+                      "name":  "celastrinajs_session",
+                      "options": {
+                        "iv": "1234567890123456",
+                        "key": "c2f9dab0ceae47d99c7bf4537fbb0c3a"
+                      },
+                      "createNew":  true
+        }
+      }
+    },
+  ]
+}
+```
+
+#### AESSessionManager
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| parameter | string | Can only be "cookie" in this version. Standard HTTPParameter support is coming soon. |
+| name | string | The cookie name to use. Follows W3 conventions for cookie names in the header. |
+| createNew | boolean | If set to true, the SessionManager will create a new cookie if it cant find one. |
+| options | Object | EncryptionOptions Object |
+
+#### EncryptionOptions 
+
+| Name | Type | Description |
+| :--- | :---: | :--- |
+| iv | string | Initialization Vector (IV) for the AES Key |
+| key | string | The encryption key to use to decrypt/encrypt the session cookie. |
+
+The AESSessionManager uses 256 bit AES encryption so the IV and Key are limited to those specifications within NodeJS Crypto libraries for 256 AES. While this feature is GA, it needs some improvement and is on slated for refactoring in later version. Please not in the example the IV and Key are in plain text. Obviously you would want to secure these values in keyvualt, likely replaceing the whole options object, or placing the AESSessionManager configuration in Vault entirely:
+
+```
+{
+  "configurations": [
+    {
+      "$object": {"contentType": "application/vnd.celastrinajs.config+json;HTTP"},
+      "session": {
+        "manager": {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Property+[AESSessionManager]", 
+                       "expand": true},
+            "key": "config_encrypted_session_manager",
+            "type": "object"}
+        }
+      }
+    },
+  ]
+}
+```
 
 ### Putting it all Together
 
