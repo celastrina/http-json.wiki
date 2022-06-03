@@ -514,20 +514,42 @@ const client = new CosmosClient({endpoint: "endpoint_url",
 
 ```
 
-### Permission
+### Permissions
 
-...
+Celastrina core supports permissioning using traditional concepts of a Sentry, Permissions, Subjects, and Roles. The @celatrina/core isn't much to write home about in terms of AuthN/AuthZ because the Core by itself, doesn't do much, but it lays out the foundation for other packages like @celastrina/http. By default, Celastrina is AuthZ pessimistic, meaning, the Sentry assumes you are not allowed to do anything if no authentication or authorization is provided. This is mostly to maintain a strong security posture and can be controlled at configuration time. 
+
+When a function trigger is received the BaseFunction goes through AuthN/AuthZ via two lifecycle phases, Authentication and Authorization. These phases call corresponding functions within the Sentry, authenticate and authorize. There is also a special phase in the Sentry during authentication that applies custom roles (likes ones possibly in a Session Cookie) depending on the outcome of authentication, but before authorization. The Setry AuthN/AuthZ goes as follows:
+
+#### Authentication (AuthN)
+1. Creates an unauthenticated Subject and an Assertion to be used later during AuthN.
+2. If there are no authenticators specified then the Subject is assumed to be anon, no further AuthN assertion is performed and the Sentry applies any other app-specific roles via the RoleFactory. At this point it is done and moves on to AuthZ.
+3. If there are authenticators, the Sentry will walk through authenticator chain attempting to assert the Subject is authentic. For each Authenticator, if it does not authenticate and is required, authentication fails with a 401, if it is not required, then moves on to the next authenticator in the chain.
+4. If all the authenticators fail to authenticate, and Celastrina is set for authentication optimistic, then the Sentry applies any other app-specific roles via the RoleFactory. At this point it is done and moves on to AuthZ.
+5. If all the authenticators fail to authenticate, and Celastrina is set for authentication pessimistic, then authentication fails with a 401.
+6. If any authenticator succeeds then the Sentry applies any other app-specific roles via the RoleFactory. At this point it is done and moves on to AuthZ.
+
+#### Authorization (AuthZ)
+1. A new Assertion is created for the Subject.
+2. The Sentry will walk through the authorizor chain attempting to assert the Subject is authorized, or has a Permission for the action that is being performed. If it does, the the Role assignments granted by the permission are applied to the Subject. If it doesn't, no other Roles are applied to the Subject.
+3. If there are no other authorizors or no authorization can be asserted, and Celastrina is set for authentication optimistic, then AuthZ is complete, the Subject is effectively anon, and Celastrina will move on to its processing phases.
+4. If there are no other authorizors or no authorization can be asserted, and Celastrina is set for authentication pessimistic, then AuthZ fails and returns a 403.
+5. If any authorizor asserts this Subject, then Celastrina will move on to its processing phases with all roles applied by the Permission AND the RoleFactory.
+
+The above AuthZ is facilitated by the Concept of a Permission. A Permission is the combination of an action to be performed, the Roles that can perform it, and how to match those roles to the action. The Permission object has an authorize method that compares the Subject Roles to the Permission Roles, and if the ValueMatch criteria are met, the Subject is assumed to have permission to perform the action specified.
+
+There are 3 default types of ValueMatch in Celastrina: MatchAny, MatchAll, and MatchNone. They are fairly self explanatory but:
+
+* MatchAny requires any one Subject Role must match any one Permission Role assignment to be granted permission for the action.
+* MatchAll requires all Subject Roles match all Permission Role assignments to be granted permission for the action.
+* MatchNone requires no Subject Role match any Permission Role assignments to be granted permission for the action.
+
+The default action for Celastring is called "process", but for HTTP, this action must be the HTTP method being invoked, such as GET, POST, PUT, DELETE, etc...
 
 ### Putting it all Together
 
 ...
 
-
 ## HTTP Configuration
-
-...
-
-### Cookie-based Session
 
 ...
 
@@ -535,6 +557,17 @@ const client = new CosmosClient({endpoint: "endpoint_url",
 
 ...
 
+### Cookie-based Session
+
+...
+
+### Putting it all Together
+
+...
+
+## Core Operation Lifecycle
+
+...
 
 
 ***
@@ -567,3 +600,28 @@ On bootstrap, Celastrina will securely connect to Azure App Configuration using 
 ***
 
 ***
+
+
+## HTTP Function
+
+...
+
+### Method Functions
+
+...
+
+### Header Parameters
+
+...
+
+### Query Parameters
+
+...
+
+### Session Parameters
+
+...
+
+### Cookie Parameters
+
+
