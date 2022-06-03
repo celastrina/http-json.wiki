@@ -24,7 +24,6 @@ class MyFirstFunction extends JSONHTTPFunction {
     async _get(context) {
         context.log(“Welcome to Celastrina!”, LOG_LEVEL.INFO, “MyFirstFunction._get(context)”);
         context.send({name: “sample”, message: }); // Return whatever object you’d like
-        context.done();
     }
 }
  
@@ -87,14 +86,17 @@ class MyFirstFunction extends JSONHTTPFunction {
 
     async initialize(context) {
         // load up my third party modules.
+        super.initialize(context);
     }
 
     async load(context) {
         // Read some stuff from a data store and put it into context.
+        super.load(context);
     }
 
     async save(context) {
         // Commit changed stuff to data store.
+        super.save(context);
     }
 
     async _get(context) {
@@ -111,13 +113,22 @@ class MyFirstFunction extends JSONHTTPFunction {
 
     async terminate(context) {
         // Tear-down my third party modules.
+        super.terminate(context);
     }
 
     async exception(context) {
         // Process any exceptions, or don't, remove to perform default behavior.
+        super.exception(context);
     }
 }
 ```
+
+While add-ons have access to the lifecycle methods through a different mechanism in the latest version, not all add-ons have adopted the approach, or perform actions that prevent the usage of the add-on lifecycle. It is best to call the sup operation before or after your code to ensure the proper lifecycle actions take place across all lifecycle methods.
+
+JavaScript Events were considered for lifecycle operations however it was imperative that each lifecycle complete before the next one starts, this is while lifecycle methods were used instead of async event handlers.
+
+### Dreaded content.done();
+Unlike an Azure Function, Celastrina will call context.done when all lifecycles have completed, so there is no need to call context.done.
 
 ## General Configuration
 
@@ -1055,7 +1066,6 @@ class MyFirstFunction extends JSONHTTPFunction {
     async _get(context) {
         context.log(“Welcome to Celastrina!”, LOG_LEVEL.INFO, “MyFirstFunction._get(context)”);
         context.send({name: “sample”, message: "this is a test." }); // Return whatever object you’d like
-        context.done();
     }
 }
  
@@ -1213,8 +1223,6 @@ There are plenty of helper methods for sending responses to the caller:
     // and obviously, send a valid response.
     context.send({some: "value"});
 ```
-
-The standard send() method will detect if the response body has a valid object or not. If null is passed, then a 204 code is returned with no body.
 
 ## Other Helpful Context Functions
 ```
