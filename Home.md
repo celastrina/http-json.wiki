@@ -571,11 +571,11 @@ Through the configuration:
             ],
             "match": {"type": "MatchAll"}},
           {"$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Permission#",
-                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission", "version": "1.0.0"},
+                       "contentType": "application/vnd.celastrinajs.attribute+json;Permission"},
             "action": "PUT",
             "roles": {
               "$object": {"schema": "https://celastrinajs.com/schema/v1.0.0/config/Core/Property#",
-                          "contentType": "application/vnd.celastrinajs.attribute+json;Property", "version": "1.0.0"},
+                          "contentType": "application/vnd.celastrinajs.attribute+json;Property"},
               "key": "mock_process-1-roles",
               "type": "object"
             },
