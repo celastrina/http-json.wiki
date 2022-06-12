@@ -680,7 +680,7 @@ Like the example above, the configuration will still load from the property name
 
 ### User Managed Identities and Identity Mappings
 
-Celastrina allows for property replacement of the Configuration at load time, this includes Identity Mappings. However, during Configuration load phase the identity mappings have not been applied, meaning, there is no way through the mappings to tell Celastrina to access Key Vault, App Config, or any other resource as anything but the System Managed Identity, or the a default User Managed Identity. To deal with this, you can configure an override App Setting to instruct Celastrina which identity to use during loading of the configuration, after which, normal identity mappings will apply.
+Celastrina allows for property replacement of the Configuration at load time, this includes Identity Mappings. However, during the Configuration load phase the identity mappings have not been applied, meaning, there is no way to tell Celastrina to access Key Vault, App Config, or any other resource as anything but the System Managed Identity. To deal with this, you can configure an override App Setting to instruct Celastrina which identity to use during load phase of the Configuration, after which, normal identity mappings will apply.
 
 To set the Identity, first make sure your Identity configuration if set up in your Azure Function App (System Managed, User Managed, or both). Then, in Configuration, add an App Setting named "celastringjs.core.config.mi.override" with the value of the OID of the identity you want the Configuration to load as.
 
