@@ -667,7 +667,16 @@ On bootstrap, Celastrina will securely connect to Azure App Configuration using 
 
 ### Local App Settings Override
 
-You can override the property name, or omit it from code using a local App Setting Configuration. In your desired Deployment Slot, add the following setting named "celastringjs.core.config.property" with the value of the property you would like to load configuration from.
+You can override the property name or omit it from code using a local App Setting Configuration. In your desired Deployment Slot, add the following setting named "celastringjs.core.config.property" with the value of the property you would like to load configuration from.
+
+Example:
+Set the "celastringjs.core.config.property" App Setting to "celastrina_config". You can then change the Configuration allocation to:
+
+```
+const _config = new Configuration(“MyFirstFunction”);
+```
+
+Like the example above, the configuration will still load from the property named "celastrina_config".
 
 ### User Managed Identities and Identity Mappings
 
