@@ -665,5 +665,16 @@ const _config = new Configuration(“MyFirstFunction”, "celastrina_config");
 
 On bootstrap, Celastrina will securely connect to Azure App Configuration using the managed identity you configured, request configuration "celastrina_config", and begin bootstrapping from the JSON specified. Celastrina has a special life-cycle when bootstrapping from a JSON configuration that allows property replacement before the configuration is bootstrapped. This can be useful for allowing secure configuration items in Azure Key Vault or referencing other configurations.
 
+### Local App Settings Override
+
+You can override the property name, or omit it from code using a local App Setting Configuration. In your desired Deployment Slot, add the following setting named "celastringjs.core.config.property" with the value of the property you would like to load configuration from.
+
+### User Managed Identities and Identity Mappings
+
+Celastrina allows for property replacement of the Configuration at load time, this includes Identity Mappings. However, during Configuration load phase the identity mappings have not been applied, meaning, there is no way through the mappings to tell Celastrina to access Key Vault, App Config, or any other resource as anything but the System Managed Identity, or the a default User Managed Identity. To deal with this, you can configure an override App Setting to instruct Celastrina which identity to use during loading of the configuration, after which, normal identity mappings will apply.
+
+To set the Identity, first make sure your Identity configuration if set up in your Azure Function App (System Managed, User Managed, or both). Then, in Configuration, add an App Setting named "celastringjs.core.config.mi.override" with the value of the OID of the identity you want the Configuration to load as.
+
 # Next
+
 [HTTP Configuration](https://github.com/celastrina/http-json/wiki/HTTP-Configuration)
