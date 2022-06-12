@@ -59,9 +59,9 @@ You will need to make a few updates to your function.json. You’ll need to add 
 
 ## Celastrina Lifecycle
 
-Celastrina overrides the default behavior of a NodeJS Function and wraps it in the execurte() method. Celastrina was designed to be a load-once, running many framework where bootstrapping the frameworks only occurs during a cold-start of the Azure Function. From there are configuration is cached, properties can be cached, and the function at that point is stateless as intended, processing requests with high performance. Keep in mind, an Azure Function App may fork addition processes to accommodate load, when this happens, a new instance of Celastrina will be bootstrapped and cached, processing requests until it is auto-scaled down. This is completely normal behavior so not unusual to see multiple bootstrap messages in the logs when your functions are under heavy load.
+Celastrina overrides the default behavior of a NodeJS Function and wraps it in the execurte() method. Celastrina was designed to be a load-once, running many lazy-loading framework where bootstrapping the frameworks only occurs on the first request during a cold-start of the Azure Function. From there the configuration is cached, properties can be cached, and the function at that point is stateless as intended, processing requests with high performance. Keep in mind, an Azure Function App may fork addition processes to accommodate load, when this happens, a new instance of Celastrina will be bootstrapped and cached, processing requests until it is auto-scaled down. This is completely normal behavior so not unusual to see multiple bootstrap messages in the logs when your functions are under heavy load. This means that architecturally, like all lazy-loading frameworks, the very first request to a function pays the "bootstrap tax". It is highly recommended that some form of maintenance or monitoring message is sent to a Celastrina function before normal traffic is sent to it when used in web-scale applications.
 
-Once the execute method is invoked the following lifecycle takes place:
+Once the execute method is invoked the following lifecycle takes place per request:
 
 1. **initialize**: This initializes the Azure Context objects that were passed in to execute. Here a bootstrap lifecycle will be executed if this is the first time this Process is receiving a request. Bootstrapping will load configuration and prepare all the various managers and add-ons for use, then cache those configurations. Additionally, an implementer can override this method to do any initialization tasks.
 2. **authenticate**: The Sentry attempts to AuthN the request via the Authenticator Chain.
@@ -75,6 +75,8 @@ Once the execute method is invoked the following lifecycle takes place:
 There is a special lifecycle that can happen anywhere during the cycles above:
 
 * exception: This is a where the implementer of a function can override this method and perform any exception business logic. If this happens before terminate, then the terminate lifecycle will run immediately after this. Any other unhandled or otherwise fatal exceptions are caught by Celastrina, logged, and then reported to the called as a 500.
+
+There is a bootstrap phase within initialize lifecycle that will only execute once per cold start, loading Celastrina into memory for the duration of the Azure Function lifecycle.
 
 Example:
 
