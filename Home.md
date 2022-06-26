@@ -8,6 +8,9 @@ Celastrina is flexible enough to support small open-source efforts and can easil
 deployments. Celastrina is committed to maintaining compatibility with JavaScript libraries released by Microsoft and 
 will continue to adapt and grow with the Microsoft Azure eco-system.
 
+## @celastrina/captcha HAS BEEN RELEASED!
+
+
 ## Quick Start
 
 Creating your first JSON Based HTTP Function:
@@ -21,7 +24,7 @@ class MyFirstFunction extends JSONHTTPFunction {
         super(config);
     } 
 
-    async _get(context) {
+    async get(context) {
         context.log(“Welcome to Celastrina!”, LOG_LEVEL.INFO, “MyFirstFunction._get(context)”);
         context.send({name: “sample”, message: "This is a test."}); // Return whatever object you’d like
     }
@@ -101,15 +104,15 @@ class MyFirstFunction extends JSONHTTPFunction {
         super.save(context);
     }
 
-    async _get(context) {
+    async get(context) {
         // send back the requested document from the context.
     }
 
-    async _post(context) {
+    async post(context) {
         // Create a new document and place in context.
     }
 
-    async _put(context) {
+    async put(context) {
         // Update document in context.
     }
 
