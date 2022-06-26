@@ -1,6 +1,6 @@
 ## HTTP Add-on Lifecycle
 
-The HTTP add-on overrides the process(context) lifecycle. There it inspects the HTTP method of the request and automatically invokes an async function named after the HTTP method. So, a GET would invoke a method named "async _get(context)", POST, "async _post(context)", and so on. You can also override a catch-all function named "async unhandledRequestMethod(context)" to catch and requests that were configured by your Function App but not implemented in your code. Examples:
+The HTTP add-on extends the process(context) lifecycle. There it inspects the HTTP method of the request and automatically invokes an async function named after the HTTP method. So, a GET would invoke a method named "async get(context)", POST, "async post(context)", and so on. You can also override a catch-all function named "async unhandledRequestMethod(context)" to catch and requests that were configured by your Function App but not implemented in your code. Examples:
 
 ```
 class MyFirstFunction extends JSONHTTPFunction {
@@ -8,15 +8,15 @@ class MyFirstFunction extends JSONHTTPFunction {
         super(config);
     } 
 
-    async _get(context) {
+    async get(context) {
         //
     }
     
-    async _put(context) {
+    async put(context) {
         //
     }
 
-    async _post(context) {
+    async post(context) {
         //
     }
 
@@ -40,7 +40,7 @@ class MyFirstFunction extends JSONHTTPFunction {
         super(config);
     } 
 
-    async _get(context) {
+    async get(context) {
         context.log(“Welcome to Celastrina!”, LOG_LEVEL.INFO, “MyFirstFunction._get(context)”);
         context.send({name: “sample”, message: "this is a test." }); // Return whatever object you’d like
     }
@@ -67,7 +67,7 @@ If you've followed all the documentation thus far you'll have a function that re
 To get a Request Header in a method function:
 
 ```
-async _get(context) {
+async get(context) {
     let _value = await context.getRequestHeader("x-header-name");
     
     // you can also use a default value.
@@ -79,7 +79,7 @@ async _get(context) {
 To set a response header in a method function:
 
 ```
-async _get(context) {
+async get(context) {
     let _value = await context.setResponseHeader("x-header-name", "my_header_value");
 }
 ```
@@ -89,7 +89,7 @@ async _get(context) {
 To get a query parameter in a method function:
 
 ```
-async _get(context) {
+async get(context) {
     let _value = await context.getQuery("some_query_param");
     
     // you can also use a default value.
@@ -103,7 +103,7 @@ async _get(context) {
 To get a session parameter in a method function:
 
 ```
-async _get(context) {
+async get(context) {
     let _value = await context.session.getProperty("my-session-property");
     
     // you can also use a default value.
@@ -115,7 +115,7 @@ async _get(context) {
 To set a session parameter in a method function:
 
 ```
-async _get(context) {
+async get(context) {
     await context.session.setProperty("my-session-property", "my_session_value");
 }
 ```
@@ -125,7 +125,7 @@ async _get(context) {
 To get a cookie parameter in a method function:
 
 ```
-async _get(context) {
+async get(context) {
     let _value = context.cookies["my-cookie-property"];
 }
 ```
@@ -133,7 +133,7 @@ async _get(context) {
 To set a cookie parameter in a method function:
 
 ```
-async _get(context) {
+async get(context) {
     context.cookies.["my-cookie-property"] = "my_session_value";
 }
 ```
@@ -145,7 +145,7 @@ The return type for all cookies is a Cookie Object.
 You can get/set Azure Function App binding via the context as well.
 
 ```
-async _get(context) {
+async get(context) {
     let _value = await context.getBinding("my-binding");
 
     // you can also use a default value.
@@ -157,7 +157,7 @@ async _get(context) {
 To set a binding in a method function:
 
 ```
-async _get(context) {
+async get(context) {
     await context.setBinding("my-cookie-property", "my_session_value");
 }
 ```
@@ -167,7 +167,7 @@ async _get(context) {
 To get a URI bindings in a method function:
 
 ```
-async _get(context) {
+async get(context) {
     let _value = await context.getURIBinding("id");
 
     // you can also use a default value.
