@@ -1,6 +1,6 @@
 ## HTTP Add-on Lifecycle
 
-The HTTP add-on extends the process(context) lifecycle. There it inspects the HTTP method of the request and automatically invokes an async function named after the HTTP method. So, a GET would invoke a method named "async get(context)", POST, "async post(context)", and so on. You can also override a catch-all function named "async unhandledRequestMethod(context)" to catch and requests that were configured by your Function App but not implemented in your code. Examples:
+The HTTP add-on extends the process(context) lifecycle. There it inspects the HTTP method of the request and automatically invokes an async function named after the HTTP method. So, a GET would invoke a method named "async get(context)", POST, "async post(context)", and so on. You can also override a catch-all function named "async unhandledRequestMethod(context)" to catch any requests that were configured by your Function App but not implemented in your code. Examples:
 
 ```
 class MyFirstFunction extends JSONHTTPFunction {
