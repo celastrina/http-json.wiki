@@ -163,7 +163,7 @@ context.properties.getObject("property_key", null);
 
 ### Configuring Resources Authorizations
 
-Resource Authorizations define how Celastrina functions will access other PaaS resources within Azure. The most common are System Managed, or User Managed Identities and are key to providing secure access across your application ecosystem. Celastrina also supports using Application Registrations with client secrets. IMHO, App Registrations should be limited for a few reasons:
+Resource Authorizations define how Celastrina functions will securely access other PaaS resources within Azure. Microsoft continues to leverage RBAC and Identities across the PaaS ecosystem. The most common used Identities are System Managed, or User Managed and are key to providing secure access across your application ecosystem. Celastrina also supports using Application Registrations with client secrets. IMHO, App Registrations should be limited for a few reasons:
 
 * Its difficult to manage client secrets, whom should be using what secret, and when those secrets expire.
 * Its represents a single identity that if compromised impacts ALL features of you application.
