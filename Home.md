@@ -133,9 +133,6 @@ While add-ons have access to the lifecycle methods through a different mechanism
 
 JavaScript Events were considered for lifecycle operations however it was imperative that each lifecycle complete before the next one starts, this is while lifecycle methods were used instead of async event handlers.
 
-### Dreaded content.done();
-Unlike an Azure Function, Celastrina will call context.done when all lifecycles have completed, so there is no need to call context.done.
-
 ## General Configuration
 
 Celastrina comes out-of-the-box with the ability to be configured at run-time via a common configuration JSON file. This 
