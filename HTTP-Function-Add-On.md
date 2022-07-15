@@ -29,7 +29,7 @@ class MyFirstFunction extends JSONHTTPFunction {
 
 ## HTTP Function
 
-There are two types of HTTP function available with the HTTP add-on. The JSONHTTPFunction and, of course, the HTTPFunction. When using raw HTML, use the HTTPFunction, if using JSON use JSONHTTPFunction. These functions use content-type aware Context object such that JSONHTTPFunction and HTTPFunction will use application/json and text/plain content-types respectively without intervention from the implementor. While not improbable, in today's day-and-age we are still heavily focused on XHR JSON, so this documentation will only focus on using JSONHTTPFunction. To use JSON, simple follow the quick-start or do the following:
+There are two types of HTTP function available with the HTTP add-on. The JSONHTTPFunction and, of course, the HTTPFunction. When using raw HTML, use the HTTPFunction, if using JSON use JSONHTTPFunction. These functions use content-type aware Context object such that JSONHTTPFunction and HTTPFunction will use application/json and text/plain content-types respectively without intervention from the implementor. In today's day-and-age we are heavily focused on XHR JSON, so this documentation will only focus on using JSONHTTPFunction. To use JSON, simply follow the quick-start or do the following:
 
 ```
 const {LOG_LEVEL, CelastrinaError, Configuration} = require(“@celastrina/core”);
