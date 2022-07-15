@@ -1,6 +1,6 @@
 ### Configuring Properties
 
-Celastrina gets application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure App Configuration. Celastrina can also cache property values for a predetermined amount of time, allowing for increased performance at application runtime. These are all controlled by the PropertyManager.
+Celastrina gets application properties from many sources, including local App Service Configurations, Azure App Config, and Azure Key Vault. Celastrina can follow Key Vault references in App Service Configuration OR Azure Function App Configuration. Celastrina can also cache property values for a predetermined amount of time, allowing for increased performance at application runtime. These are all controlled by the PropertyManager.
 
 The PropertyManager will attempt to resolve properties is the following manner depending on its underlying type:
 
