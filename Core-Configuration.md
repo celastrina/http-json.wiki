@@ -541,6 +541,8 @@ Now that we have a basic understanding of the core configuration, lets put it al
 
 #### Basic function with property caching and no permissions
 
+Scenario: No permissions required for any HTTP method. 
+
 ```
 {
   "configurations": [
@@ -562,7 +564,7 @@ Now that we have a basic understanding of the core configuration, lets put it al
 
 #### Authorized function with property caching
 
-No permissions required for GET, Administrator permissions required for PUT, and Accountant permissions required for POST.
+Scenario: No permissions required for GET, Administrator permissions required for PUT, and Accountant permissions required for POST.
 
 ```
 {
@@ -601,7 +603,7 @@ No permissions required for GET, Administrator permissions required for PUT, and
 
 #### Authorized function with property caching and Graph Resource
 
-No permissions required for GET, Administrator permissions required for PUT, and Accountant permissions required for POST. Includes additional access to Key Vault for secrets used during PUT and POST.
+Scenario: No permissions required for GET, Administrator permissions required for PUT, and Accountant permissions required for POST. Includes additional access to Key Vault for secrets used during PUT and POST.
 
 ```
 {
