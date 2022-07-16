@@ -166,8 +166,8 @@ context.properties.getObject("property_key", null);
 Resource Authorizations define how Celastrina functions will securely access other PaaS resources within Azure. Microsoft continues to leverage RBAC and Identities across the PaaS ecosystem. The most common used Identities are System Managed, or User Managed and are key to providing secure access across your application ecosystem. Celastrina also supports using Application Registrations with client secrets. IMHO, App Registrations should be limited for a few reasons:
 
 * Its difficult to manage client secrets, whom should be using what secret, and when those secrets expire.
-* Its represents a single identity that if compromised impacts ALL features of you application.
-* Violated least-privileged access. Granting RBAC rights to an app registration elevated ALL users of the App Registration to the highest security level assigned, possibly allowing some features access to information or capabilities they shouldn't have.
+* It represents a single identity that if compromised could impact ALL features of you application.
+* Violated least-privileged access. Granting RBAC rights to an app registration elevates ALL features using the App Registration to the highest security level assigned to the App Registration, possibly allowing some features access to information or capabilities they shouldn't have.
 
 Using System or User Managed Identities provides the most granular access to privileges and reduces your security footprint, ultimately strengthening your security posture.
 
