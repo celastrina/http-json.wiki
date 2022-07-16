@@ -27,7 +27,7 @@ const _config = new Configuration(“MyFirstFunction”);
 _config.setPropertyManager(new AppConfigPropertyManager("store_name"));
 ```
 
-Or create an App Setting in your Function App named "celastrinajs.core.property.appconfig.config" with the following JSON configuration:
+Or create an App Configuration in your Function App named "celastrinajs.core.property.appconfig.config" with the following JSON configuration:
 
 ```
 {
