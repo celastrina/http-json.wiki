@@ -1,0 +1,2 @@
+# Captcha Add-On
+When using anonymous function end-point it is highly recommended you use a captcha engine. Celestrina supports a captcha add-on [@celastrina/captcha](https://www.npmjs.com/package/@celastrina/captcha) with out-of-the-box support got Google ReCaptcha v3 and v3. You can learn more at the GitHub [Wiki](https://github.com/celastrina/captcha/wiki).
