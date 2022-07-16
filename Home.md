@@ -131,8 +131,6 @@ class MyFirstFunction extends JSONHTTPFunction {
 }
 ```
 
-While add-ons have access to the lifecycle methods through a different mechanism in the latest version, not all add-ons have adopted the approach, or perform actions that prevent the usage of the add-on lifecycle. It is best to call the sup operation before or after your code to ensure the proper lifecycle actions take place across all lifecycle methods.
-
 JavaScript Events were considered for lifecycle operations however it was imperative that each lifecycle complete before the next one starts, this is while lifecycle methods were used instead of async event handlers.
 
 ## General Configuration
