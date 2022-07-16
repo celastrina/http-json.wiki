@@ -69,20 +69,20 @@ Architecturally, like all lazy-loading frameworks, the very first request to a f
 
 Once the execute method is invoked the following lifecycle takes place per request:
 
-1. **initialize**: This initializes the Azure Context objects that were passed in to execute. Here a bootstrap lifecycle will be executed if this is the first time this Process is receiving a request. Bootstrapping will load configuration and prepare all the various managers and add-ons for use, then cache those configurations. Additionally, an implementer can override this method to do any initialization tasks.
+1. **initialize**: This is where you set up any dependencies prior to processing the request. Here a bootstrap lifecycle will be executed if this is the first time this Process is receiving a request. Bootstrapping will load configuration and prepare all the various managers and add-ons for use, then cache those configurations. Additionally, an implementer can override this method to do any initialization tasks.
 2. **authenticate**: The Sentry attempts to AuthN the request via the Authenticator Chain.
 3. **authorize**: The Sentry attempts to AuthZ the request using the Authorizor Chain.
-4. **validate**: This is a where the implementer of a function can override this method and perform all payload validation prior to processing the request.
-5. **load**: This is a where the implementer of a function can override this method and perform all data store lookups prior to processing the request. This is a great place to get objects from CosmosDB or Postgres.
-6. **process**: This is where the implementer of a function should put your business process logic.
-7. **save**: This is a where the implementer of a function can override this method and perform all data store commits after processing the request.
-8. **terminate**: Opposite of initialize, this is a where the implementer of a function can override this method and perform any teardown.
+4. **validate**: This is a where you perform all payload validation prior to processing the request.
+5. **load**: This is a where you perform all data store lookups prior to processing the request. This is a great place to get objects from CosmosDB or Postgres.
+6. **process**: This is where you put your business process logic.
+7. **save**: This is a where you perform all data store commits after processing the request.
+8. **terminate**: Opposite of initialize, this is a where you perform any teardown.
 
 There is a special lifecycle that can happen anywhere during the cycles above:
 
-* exception: This is a where the implementer of a function can override this method and perform any exception business logic. If this happens before terminate, then the terminate lifecycle will run immediately after this. Any other unhandled or otherwise fatal exceptions are caught by Celastrina, logged, and then reported to the called as a 500.
+* **exception**: This is a where you perform any exception business logic. If this happens before terminate, then the terminate lifecycle will run immediately after this, regardless of where you were in the life-cycle. Any other unhandled or otherwise fatal exceptions are caught by Celastrina, logged, and then reported to the called as a 500.
 
-There is a bootstrap phase within initialize lifecycle that will only execute once per cold start, loading Celastrina into memory for the duration of the Azure Function lifecycle.
+As stated, there is a bootstrap phase within initialize lifecycle that will only execute once function start, loading Celastrina into memory for the duration of the Azure Function lifecycle.
 
 Example:
 
