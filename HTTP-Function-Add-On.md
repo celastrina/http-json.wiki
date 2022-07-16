@@ -216,3 +216,5 @@ context.request;
 context.raw;
 ```
 
+# Next
+[Captcha Add-On](https://github.com/celastrina/http-json/wiki/HTTP-Function-Add-On)
