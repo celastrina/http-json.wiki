@@ -8,10 +8,6 @@ Celastrina is flexible enough to support small open-source efforts and can easil
 deployments. Celastrina is committed to maintaining compatibility with JavaScript libraries released by Microsoft and 
 will continue to adapt and grow with the Microsoft Azure eco-system.
 
-## @celastrina/captcha HAS BEEN RELEASED!
-
-Version 1.0.6 has been released and has full support for Google ReCaptcha v2 and v3! vist [npm](https://www.npmjs.com/package/@celastrina/captcha) to download or the [captcha wiki](https://github.com/celastrina/captcha) for more documentation.
-
 ## Quick Start
 
 Creating your first JSON Based HTTP Function:
