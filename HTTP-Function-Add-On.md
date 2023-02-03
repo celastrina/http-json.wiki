@@ -126,7 +126,7 @@ To get a cookie parameter in a method function:
 
 ```
 async get(context) {
-    let _value = context.cookies["my-cookie-property"];
+    let _value = context.getCookie("my-cookie-property");
 }
 ```
 
@@ -134,7 +134,7 @@ To set a cookie parameter in a method function:
 
 ```
 async get(context) {
-    context.cookies.["my-cookie-property"] = "my_session_value";
+    context.setCookie(new Cookie("my_cookie", "my value"));
 }
 ```
 
